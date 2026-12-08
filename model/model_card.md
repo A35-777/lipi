@@ -1,4 +1,4 @@
----
+﻿---
 language:
 - hi
 - ta
@@ -86,4 +86,4 @@ Trained strictly on open, commercially compatible datasets with record-level spl
 ## Links
 
 - **GitHub:** https://github.com/A35-777/lipi
-- **Live Playground:** https://lipi.pages.dev
+- **Live Playground:** https://lipi-7h0.pages.dev

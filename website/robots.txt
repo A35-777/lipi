@@ -1,4 +1,4 @@
-User-agent: *
+﻿User-agent: *
 Allow: /
 
-Sitemap: https://lipi.pages.dev/sitemap.xml
+Sitemap: https://lipi-7h0.pages.dev/sitemap.xml

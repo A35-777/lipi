@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # Lipi
 
@@ -7,7 +7,7 @@
 Tiny, fast, privacy-first language identification for **Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu**, native Indic scripts, and English — running **100% offline** in Browser, Node.js, and Python.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-orange.svg)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-lipi.pages.dev-6366f1.svg)](https://lipi.pages.dev)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-lipi-7h0.pages.dev-6366f1.svg)](https://lipi-7h0.pages.dev)
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-A35--777%2Flipi-yellow.svg)](https://huggingface.co/A35-777/lipi)
 
 </div>
@@ -31,7 +31,7 @@ General-purpose language detectors and even 250+ MB Indic fastText models freque
 
 ## Live Demo & Distribution
 
-- **Interactive Browser Playground:** [https://lipi.pages.dev](https://lipi.pages.dev)
+- **Interactive Browser Playground:** [https://lipi-7h0.pages.dev](https://lipi-7h0.pages.dev)
 - **Hugging Face Model:** [https://huggingface.co/A35-777/lipi](https://huggingface.co/A35-777/lipi)
 - **JavaScript / TypeScript SDK (`lipi-lid`):** `npm install lipi-lid`
 - **Python SDK (`lipi-lid`):** `pip install lipi-lid`

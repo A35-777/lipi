@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to **Lipi** are documented in this file.
 
@@ -10,4 +10,4 @@ All notable changes to **Lipi** are documented in this file.
 - **JavaScript/TypeScript SDK (`lipi-lid`):** Zero-dependency ESM/CJS + TypeScript package for Browser and Node.js.
 - **Python SDK (`lipi-lid`):** Fast CPU inference with NumPy, batch support, and zero heavy ML framework requirements.
 - **Reproducible Benchmarks:** Full evaluation suite comparing Lipi against `IndicLID-FTN`, `IndicLID-FTR`, `GlotLID-v4-small`, and a custom `fastText` baseline.
-- **Web Playground:** Interactive browser-only inference demo deployed on Cloudflare Pages (`https://lipi.pages.dev`).
+- **Web Playground:** Interactive browser-only inference demo deployed on Cloudflare Pages (`https://lipi-7h0.pages.dev`).

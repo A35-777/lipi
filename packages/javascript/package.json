@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "lipi-lid",
   "version": "1.0.0",
   "description": "Tiny, ultra-fast, privacy-first language identification for romanized and native Indian languages (Hinglish, Tanglish, Banglish, and 22+ Indic languages).",
@@ -16,7 +16,7 @@
   ],
   "license": "MIT",
   "author": "Arin Goel <toaringoel@gmail.com>",
-  "homepage": "https://lipi.pages.dev",
+  "homepage": "https://lipi-7h0.pages.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/A35-777/lipi.git",

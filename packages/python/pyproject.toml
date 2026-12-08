@@ -1,4 +1,4 @@
-[build-system]
+﻿[build-system]
 requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
@@ -45,7 +45,7 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://lipi.pages.dev"
+Homepage = "https://lipi-7h0.pages.dev"
 Repository = "https://github.com/A35-777/lipi"
 Issues = "https://github.com/A35-777/lipi/issues"
 
