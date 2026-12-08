@@ -1,7 +1,7 @@
 import { Lipi } from "./assets/lipi.js";
 
 const EXAMPLES = [
-  { label: "Hinglish", text: "kal school mein bahut maza aaya" },
+  { label: "Hinglish", text: "kal tum kya kar rahe ho?" },
   { label: "Tanglish", text: "naan school ku poren" },
   { label: "Banglish", text: "ami aaj college jabo na" },
   { label: "Tenglish", text: "nenu repu office ki veltunnanu" },
@@ -9,7 +9,7 @@ const EXAMPLES = [
   { label: "Devanagari", text: "मैं आज स्कूल जा रहा हूँ" },
   { label: "Tamil Script", text: "தமிழ் ஒரு செம்மொழி ஆகும்" },
   { label: "Mixed Script", text: "आज का meeting बहुत important है" },
-  { label: "Roman Urdu", text: "aaj mausam bohat acha hai" },
+  { label: "Hindustani (Hi/Ur)", text: "kal school mein bahut maza aaya" },
   { label: "English", text: "A tiny privacy-first detector built for Indian languages." },
 ];
 
