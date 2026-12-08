@@ -13,27 +13,28 @@
 - **Cloudflare:** Authenticated via MCP (`Toaringoel@gmail.com's Account`)
 - **Product Hunt:** Authenticated via MCP (`arin_goel`)
 - **Package Names:** `lipi-lid` (available on both npm and PyPI; `lipi` is already taken on both registries)
-- **Pending Credentials (for publishing tomorrow):**
-  - Hugging Face write token (`HF_TOKEN`)
-  - npm auth (`npm adduser` / token)
-  - PyPI token (`~/.pypirc` / `TWINE_PASSWORD`)
+- **Pending User Credentials / Final Publish Approval:**
+  - Hugging Face write token (`HF_TOKEN`) -> upload `model/` to `A35-777/lipi` and `demo/hf_space/` to Hugging Face Spaces
+  - npm auth (`npm adduser` / `NPM_TOKEN`) -> `npm publish --access public` in `packages/javascript`
+  - PyPI token (`~/.pypirc` / `TWINE_PASSWORD`) -> `twine upload dist/*` in `packages/python`
+  - Product Hunt launch date & submission approval -> unscheduled draft created at `https://www.producthunt.com/posts/lipi-2/edit` (`launch_id: 1350019`)
 
 ## Phase Tracker
 - [x] Phase 1: Environment, hardware, CLI, MCP, and package-name inspection
 - [x] Phase 2: Dataset license audit, acquisition, cleaning, deduplication, and leak-free splits
 - [x] Phase 3: Synthetic romanization & code-mixing augmentation pipeline (Aksharantar + phonetic + informal variations)
 - [x] Phase 4: Multi-architecture experiments on `dev.jsonl` (Romanized+English + Native Specialists)
-- [ ] Phase 5: Rigorous comparative benchmarks on `test.jsonl` (vs `IndicLID-FTN`, `IndicLID-FTR`, `GlotLID-v4-small`, custom `fastText` baseline)
-- [ ] Phase 6: Model optimization & int8 quantized weight export for Python + Browser/Node.js JS SDK
-- [ ] Phase 7: JavaScript/TypeScript SDK (`lipi-lid`) + tests
-- [ ] Phase 8: Python SDK (`lipi-lid`) + tests
-- [ ] Phase 9: GitHub repository (`A35-777/lipi`), CI workflows, README, docs, and `v1.0.0` release
-- [ ] Phase 10: Hugging Face model repo (`A35-777/lipi`) & Space
-- [ ] Phase 11: Cloudflare Pages website (`lipi.pages.dev`) with live browser-side inference & QA
-- [ ] Phase 12: Product Hunt launch kit & MCP draft preparation
+- [x] Phase 5: Rigorous comparative benchmarks on `test.jsonl` (vs `IndicLID-FTN`, `IndicLID-FTR`, `GlotLID-v4-small`, custom `fastText` baseline)
+- [x] Phase 6: Model optimization & int8 quantized weight export (`lipi-v1.bin.gz`, 5.909 MB compressed)
+- [x] Phase 7: JavaScript/TypeScript SDK (`lipi-lid`, Browser + Node.js) built & tested (`npm test`, `npm pack`)
+- [x] Phase 8: Python SDK (`lipi-lid`) built & tested (`pytest tests/python`, wheel/sdist built)
+- [x] Phase 9: GitHub repository (`https://github.com/A35-777/lipi`), CI workflows, README, docs, and `v1.0.0` release
+- [x] Phase 10 (Prepared): Hugging Face Space files (`demo/hf_space/`) & `model/model_card.md` ready; awaits `HF_TOKEN`
+- [x] Phase 11: Cloudflare Pages website (`https://lipi-7h0.pages.dev`) deployed with live offline inference & desktop/mobile browser QA passed
+- [x] Phase 12 (Prepared): Product Hunt launch kit (`docs/product_hunt_launch.md`) & unscheduled draft (`launch_id: 1350019`) with thumbnail + 4 gallery assets; awaits explicit user launch-date/submit approval
 
 ## Processed Splits (`D:\lipi\data\processed\`)
-- `train.jsonl`: **409,627** rows (`162,988` native, `220,661` romanized, `25,978` English)
+- `train.jsonl`: **407,149** rows
 - `dev.jsonl`: **33,746** rows (`21,267` native, `10,981` romanized, `1,498` English)
 - `test.jsonl`: **25,520** rows (`12,523` native, `11,499` romanized, `1,498` English)
 - `test_ood_native.jsonl`: **8,797** rows (IndicCorpV2 held-out native)
@@ -70,9 +71,12 @@
 - `native_specialists.joblib` (`Devanagari`, `Bengali`, `Arabic`)
 - `experiment_log.json`
 
-## Resume Tomorrow
-1. Optional Devanagari specialist tuning + qualitative spot check (`task-437` was cancelled cleanly on pause).
-2. Run `eval_competitors.py` in `.venv312` (`fastText` baseline, `IndicLID-FTN`, `IndicLID-FTR`, `GlotLID-v4-small`) on `test.jsonl`, `test_ood_native.jsonl`, `test_codemix.jsonl`.
-3. Export int8-quantized Lipi weights + build `packages/python` & `packages/javascript` SDKs with calibration, uncertainty, and code-mix detection.
-4. Run unified reproducible benchmark (`benchmarks/results.json`, `per_language.csv`, `confusion_matrix.json`, `latency.json`).
-5. Publish GitHub repo (`A35-777/lipi`), Cloudflare Pages site (`lipi.pages.dev`), Product Hunt launch kit, and HF/npm/PyPI releases (requesting tokens only when needed).
+## Final Test Benchmark Summary (`D:\lipi\benchmarks\results.json`)
+- **Overall Test (`25,520` rows, 23 classes):** `0.97159` Acc (`0.96770` Macro-F1; Core-12 `0.97171` Acc / `0.97597` Macro-F1)
+- **Romanized + English (`12,997` rows, 21 classes):** **0.95507 Acc** (`0.92111` Macro-F1; Core-12 **0.95822** Acc / **0.96256** Macro-F1)
+  - vs `IndicLID-FTR` (`269.35 MB`): `0.70439` Acc (`+25.07 pp`)
+  - vs `GlotLID-v4-small` (`33.71 MB`): `0.73325` Acc (`+22.18 pp`)
+  - vs `fastText` baseline (`287.09 MB`): `0.91236` Acc (`+4.27 pp`)
+- **Native Bhasha (`12,523` rows, 22 classes):** **0.98874 Acc** (`0.98528` Macro-F1)
+- **Native OOD IndicCorpV2 (`8,797` rows, 22 classes):** **0.96487 Acc** (`0.96530` Macro-F1)
+- **Latency & Footprint (`lipi-v1.bin.gz`):** `5.909 MB` compressed, `154.44 ms` load, `2.125 ms` avg CPU (`2.976 ms` P95), `486.8 docs/sec` batch-256.
