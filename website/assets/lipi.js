@@ -664,7 +664,8 @@ var Lipi = class _Lipi {
       return new _Lipi(await gunzipBytes(u8));
     }
     const isBrowser = typeof window !== "undefined" && typeof fetch !== "undefined";
-    if (options.modelPath && (options.modelPath.startsWith("http://") || options.modelPath.startsWith("https://") || options.modelPath.startsWith("/") || isBrowser)) {
+    const isHttp = !!options.modelPath && (options.modelPath.startsWith("http://") || options.modelPath.startsWith("https://") || options.modelPath.startsWith("blob:") || options.modelPath.startsWith("data:"));
+    if (options.modelPath && (isBrowser || isHttp)) {
       const resp = await fetch(options.modelPath);
       if (!resp.ok) throw new Error(`Failed to fetch Lipi weights from ${options.modelPath}: HTTP ${resp.status}`);
       return new _Lipi(await gunzipBytes(new Uint8Array(await resp.arrayBuffer())));
@@ -673,6 +674,9 @@ var Lipi = class _Lipi {
     const path = await import("node:path");
     const url = await import("node:url");
     let targetPath = options.modelPath;
+    if (targetPath && targetPath.startsWith("file://")) {
+      targetPath = url.fileURLToPath(targetPath);
+    }
     if (!targetPath) {
       let here = "";
       try {
