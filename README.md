@@ -1,197 +1,156 @@
-<div align="center">
+# Lipi Next (`v2.0.0`)
 
-# Lipi
+**Understand Every Way India Writes.**
 
-**Understand India's Languages, Even When They're Not Written in Their Scripts.**
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/release-v2.0.0-indigo.svg)](CHANGELOG.md)
+[![Website](https://img.shields.io/badge/Live%20Demo-lipi--7h0.pages.dev-0f766e.svg)](https://lipi-7h0.pages.dev/)
 
-Tiny, fast, privacy-first language identification for **Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu**, native Indic scripts, and English — running **100% offline** in Browser, Node.js, and Python.
+**Lipi** is a tiny, privacy-first, CPU-only language identification and word-span code-mixing model built specifically for India's real-world multilingual writing — Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, Maithili, native Indic scripts, and English.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-orange.svg)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-lipi-7h0.pages.dev-6366f1.svg)](https://lipi-7h0.pages.dev)
-[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-A35--777%2Flipi-yellow.svg)](https://huggingface.co/A35-777/lipi)
-
-</div>
+> **Important:** Lipi is a specialized **language identification and code-mixing span classification model** (`9.55 MiB` / `10.01 MB` compressed, `14.05 MiB` / `14.73 MB` raw binary), **not** an LLM. It runs 100% offline in Python (`NumPy` only) and JavaScript/TypeScript (zero dependencies in Browser & Node.js) with ~`2.77 ms` average CPU latency.
 
 ---
 
-## Why Lipi?
+## Live Playground & Links
 
-Across India, hundreds of millions of people type Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Urdu, and Sindhi using the **English alphabet**:
-
-- `"kal tum kya kar rahe ho?"` → **Hindi (Romanized)**
-- `"naan school ku poren"` → **Tamil (Romanized)**
-- `"ami aaj college jabo na"` → **Bengali (Romanized)**
-- `"nenu repu office ki veltunnanu"` → **Telugu (Romanized)**
-
-General-purpose language detectors and even 250+ MB Indic fastText models frequently misclassify short conversational romanized messages or require heavy server-side dependencies. **Lipi** packs an `int8`-quantized hybrid neural + linear model into a **5.91 MB** compressed bundle (`8.28 MB` raw) that runs in **~2.1 ms** on CPU and **zero-backend** inside any modern browser.
-
-*Lipi is a specialized, deterministic classifier — not an LLM.*
+- **Live Browser Demo (runs 100% client-side):** https://lipi-7h0.pages.dev/
+- **GitHub Repository:** https://github.com/A35-777/lipi
+- **Model Weights & Model Card:** [model/next/model_card.md](model/next/model_card.md) (legacy `v1.0.0` archived under [model/v1.0.0/](model/v1.0.0/))
+- **Benchmarks & Comparisons:** [docs/benchmarks.md](docs/benchmarks.md) · [benchmarks/next/](benchmarks/next/) · [benchmarks/comparisons/](benchmarks/comparisons/)
+- **Architecture & Datasets:** [docs/architecture.md](docs/architecture.md) · [docs/datasets.md](docs/datasets.md)
+- **Migration Guide (`v1.0.0` -> `v2.0.0`):** [docs/migration.md](docs/migration.md)
 
 ---
 
-## Live Demo & Distribution
+## Why Lipi Next (`v2.0.0`)
 
-- **Interactive Browser Playground:** [https://lipi-7h0.pages.dev](https://lipi-7h0.pages.dev)
-- **Hugging Face Model:** [https://huggingface.co/A35-777/lipi](https://huggingface.co/A35-777/lipi)
-- **JavaScript / TypeScript SDK (`lipi-lid`):** `npm install lipi-lid`
-- **Python SDK (`lipi-lid`):** `pip install lipi-lid`
+Most global LID tools (`fastText`, `GlotLID`) collapse when Indian languages are typed in Latin letters (`Hinglish`, `Tanglish`, `Banglish`) or switch mid-sentence between English and Indic words (`"yaar that meeting was so boring"`).
+
+Lipi Next upgrades `v1.0.0` across four real-world failure modes:
+1. **Strict Zero-Exposure External OOD (`+16.38 pp`):** Lifts accuracy across 9 completely unseen Romanized & English OOD corpora (`n = 3,981`) from **`73.05%` -> `89.43%`** (`+35.47 pp` over `IndicLID-FTR` and `+59.51 pp` over `GlotLID-v4-small`).
+2. **Code-Mixed Sentences & Word Spans (`+18.53 pp` sentence / `+38.04 pp` span F1):** Adds a `111.5 KiB` contextual word/span tagger powering `detect_detailed()` / `detectDetailed()` (`96.50%` Macro Span-F1 on `CodeMixBench`), while raising unseen Dakshina code-mixed sentence accuracy from **`76.90%` -> `95.44%`**.
+3. **Konkani (`kok`) & Maithili (`mai`) Data Repairs (`+20.5 pp` / `+20.0 pp`):** Identified and removed upstream Marathi contamination (`19.3%` Marathi markers) in `IndicCorpV2` `gom.txt` and pure-English misannotations (`24.9%`) in `Bhasha-Abhijnaanam` Maithili, replacing them with clean MIT/Apache-2.0 datasets.
+4. **Dual-Bag Word + Boundary Subword MLP & 262k Wide Linear:** Decouples whole-word/bigram lexical identity from boundary character `2..5`-grams, raising Cleaned Bhasha Romanized + English accuracy to **`96.29%`** and Native script accuracy to **`99.31%`**.
+
+---
+
+## Measured Benchmarks (Lipi v1.0.0 vs. Lipi Next v2.0.0 vs. Baselines)
+
+Measured honestly on CPU (`AMD PRO A12-9800B R7`, 4 cores, 8 GB RAM). Full tables and reproduction scripts are in [docs/benchmarks.md](docs/benchmarks.md) and [`scripts/reproduce_benchmark_next.py`](scripts/reproduce_benchmark_next.py).
+
+### 1. Lipi v1.0.0 vs. Lipi Next v2.0.0
+
+| Benchmark Suite | Samples | Lipi v1.0.0 (`5.91 MiB`) | **Lipi Next v2.0.0 (`9.55 MiB`)** | Delta |
+| :--- | :---: | :---: | :---: | :---: |
+| **Strict Zero-Exposure External OOD** (9 unseen datasets) | 3,981 | 73.05% | **89.43%** | **+16.38 pp** |
+| **Code-Mixed Sentences** (Unseen Dakshina) | 723 | 76.90% | **95.44%** | **+18.53 pp** |
+| **Code-Mixed Word/Span Macro-F1** (`CodeMixBench`) | 11,790 toks | 58.47% | **96.50%** | **+38.04 pp** |
+| **Dedicated Short Messages (`<= 4` words, Rom+En)** | 1,952 | 72.18% | **77.36%** (`85.13%` selective) | **+5.18 pp** |
+| **Romanized Konkani (`kok`) F1** | — | 63.87% | **84.35%** | **+20.48 pp** |
+| **Romanized Maithili (`mai`) F1** | — | 50.88% | **70.89%** | **+20.01 pp** |
+| **Cleaned Bhasha Romanized + En** | 12,974 | 95.68% | **96.29%** | **+0.61 pp** |
+| **Original Overall Test** (`test.jsonl`) | 25,520 | 97.16% | **97.68%** | **+0.52 pp** |
+| **Native Scripts** (`Bhasha Test`) | 12,523 | 98.87% | **99.31%** | **+0.44 pp** |
+| **Native Strict OOD** (`kok` + `mai`) | 1,700 | 99.76% | **99.94%** | **+0.18 pp** |
+| **Avg CPU Inference Latency** | 1,000 | 2.13 ms | **2.77 ms** (`396.7 docs/s`) | +0.64 ms |
+
+### 2. Strict OOD & Code-Mix Competitor Comparison
+
+| Model | Compressed Size | Strict OOD Rom+En (n=3,981) | Short Rom+En <=4w (n=1,952) | Dakshina Code-Mix (n=723) | Native Bhasha (n=12,523) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Lipi Next (v2.0.0)** | **9.55 MiB** (`10.01 MB`) | **89.43%** | **77.36%** | **95.44%** | **99.31%** |
+| Lipi v1.0.0 | 5.91 MiB (`6.20 MB`) | 73.05% | 72.18% | 76.90% | 98.87% |
+| Custom fastText Baseline | 287.09 MB | 62.30% | 63.12% | 81.60% | 98.60% |
+| `IndicLID-FTR` / `FTN` | 269.35 MB / 292.18 MB | 53.96% | 39.91% | 55.05% | 96.46% |
+| `GlotLID-v4-small` | 33.71 MB | 29.92% | 42.21% | 30.01% | 97.64% |
 
 ---
 
 ## Quick Start
 
-### JavaScript / TypeScript (Browser & Node.js)
+### Python SDK (`lipi-lid`)
 
-```ts
-import { Lipi } from "lipi-lid";
-
-const detector = await Lipi.load();
-
-const result = detector.detect("kal tum kya kar rahe ho?");
-console.log(result);
-// {
-//   language: "hi",
-//   languageName: "Hindi",
-//   writingStyle: "romanized",
-//   confidence: 0.8353,
-//   codeMixed: false,
-//   isUncertain: false,
-//   isAmbiguous: false,
-//   script: "Latin",
-//   alternatives: [
-//     { language: "hi", languageName: "Hindi", confidence: 0.8353 },
-//     { language: "ur", languageName: "Urdu", confidence: 0.144 },
-//     { language: "kok", languageName: "Konkani", confidence: 0.0069 }
-//   ],
-//   latencyMs: 1.522
-// }
+```bash
+pip install lipi-lid
 ```
-
-### Python
 
 ```python
 from lipi import Lipi
 
 detector = Lipi.load()
 
-result = detector.detect("naan school ku poren")
-print(result.language, result.writing_style, result.confidence)
-# ta romanized 0.8191
+# Standard sentence prediction (backward-compatible with v1.0.0)
+res = detector.detect("kal school mein bahut maza aaya")
+print(res.language, res.writing_style, res.confidence)
+# -> hi Romanized 0.996
 
-# Batch inference
-results = detector.detect_batch([
-    "ami aaj college jabo na",
-    "आज का meeting बहुत important है",
-    "hello how are you doing today",
-])
+# Detailed code-mixing & word-span prediction (new in v2.0.0)
+cm = detector.detect_detailed("yaar that meeting was so boring")
+print(cm.language, cm.code_mixed, cm.languages_detected)
+# -> hi True ['hi', 'en']
+print([(s.text, s.language) for s in cm.segments])
+# -> [('yaar', 'hi'), ('that meeting was so boring', 'en')]
+```
+
+### JavaScript / TypeScript SDK (`lipi-lid`)
+
+```bash
+npm install lipi-lid
+```
+
+```ts
+import { Lipi } from "lipi-lid";
+
+const detector = await Lipi.load(); // Browser: Lipi.load({ modelPath: "/weights/lipi-next-v2.bin.gz" })
+
+const res = detector.detect("naan school ku poren");
+console.log(res.language, res.writingStyle, res.confidence);
+// -> "ta" "Romanized" 0.980
+
+const cm = detector.detectDetailed("yaar that meeting was so boring");
+console.log(cm.codeMixed, cm.languagesDetected, cm.segments.map((s) => [s.text, s.language]));
+// -> true ["hi", "en"] [["yaar", "hi"], ["that meeting was so boring", "en"]]
 ```
 
 ---
 
-## Supported Languages
+## Supported Languages (22 Scheduled Indian Languages + English)
 
-Lipi supports **22 Scheduled Indian Languages + English** (`23` languages in native script; `21` classes in the Romanized + English head):
-
-| Tier | Languages | Scripts Supported |
-| :--- | :--- | :--- |
-| **Tier 1 (Primary Romanized + Native)** | Hindi (`hi`), Tamil (`ta`), Bengali (`bn`), Telugu (`te`), Marathi (`mr`), Gujarati (`gu`), Kannada (`kn`), Malayalam (`ml`), Punjabi (`pa`), Urdu (`ur`), Sindhi (`sd`), English (`en`) | Romanized (`Latn`) & Native |
-| **Tier 2 (Extended)** | Assamese (`as`), Nepali (`ne`), Odia (`or`), Sanskrit (`sa`), Maithili (`mai`), Konkani (`kok`), Kashmiri (`ks`), Bodo (`brx`), Manipuri (`mni`) | Romanized (`Latn`) & Native |
-| **Native-Primary** | Dogri (`doi`), Santali (`sat`) | Native (`Devanagari`, `Ol_Chiki`) |
+| Group | Languages & ISO 639 Codes |
+| :--- | :--- |
+| **Romanized + Native Scripts (20 Indic + En)** | Hindi (`hi`), Tamil (`ta`), Bengali (`bn`), Telugu (`te`), Marathi (`mr`), Gujarati (`gu`), Kannada (`kn`), Malayalam (`ml`), Punjabi (`pa`), Urdu (`ur`), Sindhi (`sd`), Assamese (`as`), Nepali (`ne`), Odia (`or`), Sanskrit (`sa`), Maithili (`mai`), Konkani (`kok`), Kashmiri (`ks`), Bodo (`brx`), Manipuri (`mni`), English (`en`) |
+| **Native-Primary Scripts (`doi`, `sat`)** | Dogri (`doi`, Devanagari), Santali (`sat`, Ol Chiki) |
 
 ---
 
-## Architecture
+## Honest Limitations
 
-1. **Stage 1 — Unicode Script Profiler & Normalizer:** NFC normalization + exact codepoint analysis separates unique Indic scripts (`Tamil`, `Telugu`, `Kannada`, `Malayalam`, `Gujarati`, `Gurmukhi`, `Odia`, `Meitei`, `Ol Chiki`), shared native scripts (`Devanagari`, `Bengali`, `Perso-Arabic`), Latin script, and mixed Indic+Latin inputs.
-2. **Stage 2 — Script-Routed `int8` Specialists:**
-   - **Latin Head (`21` classes):** Portable `int8`-quantized ensemble of **FNV-1a SubwordMLP** (`65,536` buckets, `64-d` EmbeddingBag + LayerNorm + GELU + Skip) and **FNV-1a Sublinear-TF IDF Linear** (`131,072` buckets).
-   - **Native Specialists:** Dedicated `int8` FNV-1a linear classifiers for `Devanagari` (`9` languages), `Bengali` (`3` languages), and `Arabic` (`3` languages).
-3. **Stage 3 — Calibration, Ambiguity & Code-Mix Guard:** Temperature scaling calibrated on `dev.jsonl`, short/empty input uncertainty (`is_uncertain`), close-pair ambiguity detection (`is_ambiguous`), and script + lexical English mixing detection (`code_mixed`).
-
-See [docs/architecture.md](docs/architecture.md) for full details.
-
----
-
-## Measured Benchmarks
-
-All metrics were measured on strictly deduplicated, leak-free held-out test splits (`n = 25,520` overall test; `n = 12,997` Romanized + English; `n = 12,523` Native; `n = 723` unseen Dakshina Code-Mixed) on CPU (AMD PRO A12-9800B R7, 4 logical cores, 8 GB RAM). Reproduce locally with `python scripts/reproduce_benchmark.py`.
-
-| Model | Compressed / Disk Size | Romanized + En (All 21) | Core-12 Rom + En | Bhasha Rom | Web/Conv Rom OOD | Native (Bhasha) | Native OOD (IndicCorp) | Unseen Code-Mix |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Lipi v1.0.0** | **5.91 MB** | **95.51%** | **95.82%** | **94.73%** | **95.63%** | **98.87%** | **96.49%** | 76.90% |
-| fastText Baseline (ours) | 287.09 MB | 91.24% | 91.35% | 88.99% | — | — | — | **81.60%** |
-| AI4Bharat IndicLID-FTR | 269.35 MB | 70.44% | 69.07% | 70.44% | 59.15% | — | — | 55.05% |
-| AI4Bharat IndicLID-FTN | 248.48 MB | — | — | — | — | 98.41% | 94.43% | — |
-| GlotLID v4 small (`.ftz`) | 33.71 MB | 73.33% | 75.93% | — | — | 92.12% | — | 30.01% |
-
-### Speed & Footprint (`benchmarks/latency.json`)
-- **Bundle Size:** `5.909 MB` compressed (`8.28 MB` raw)
-- **Model Load Time:** `154.44 ms`
-- **Memory Delta (RSS):** `30.35 MB`
-- **Single-Sentence Latency:** `2.13 ms` avg (`2.98 ms` P95)
-- **Batch Throughput:** `486.8 docs/sec`
-
-Full per-language F1 scores, confusion matrix, and ambiguous pair benchmarks are in [docs/benchmarks.md](docs/benchmarks.md) and [benchmarks/per_language.csv](benchmarks/per_language.csv).
-
----
-
-## Training Methodology & Datasets
-
-Trained strictly on open, commercially permissive datasets with record-level split isolation (`train=407,149`, `dev=33,746`, `test=25,520`) so native and romanized versions of the same sentence never leak across splits:
-- `ai4bharat/Bhasha-Abhijnaanam` (`CC0-1.0`)
-- `cis-lmu/GlotCC-V1` (`CC0-1.0`, spam/English-leakage filtered)
-- `ai4bharat/IndicCorpV2` (`CC0-1.0`)
-- `ai4bharat/Aksharantar` (`CC0-1.0` mined / `CC-BY-4.0` manual word lexicons)
-- `findnitai/english-to-hinglish` (`Apache-2.0`)
-- `Telugu-LLM-Labs/uonlp_culturaX_telugu_romanized_100k` (`MIT`)
-- `user-anto/Filtered_Dakshina_Natural_CodeMixed` (`MIT`, strictly held-out eval only)
-
-See [docs/datasets.md](docs/datasets.md) for license audit details.
-
----
-
-## Limitations
-
-- **Hindi vs. Urdu:** Everyday spoken Hindustani shares grammar and lexicon across both languages; ambiguous inputs trigger `is_ambiguous = True`.
-- **Tier-2 Romanized Overlap:** Maithili (`50.88%` F1) and Konkani (`63.87%` F1) show higher romanized overlap with Hindi and Marathi (`kok` also over-predicts on some Marathi Devanagari phrases).
-- **Very Short Strings:** Single words or `<4` character strings often lack sufficient morphological signal and are flagged with `is_uncertain = True`.
-- **Not a Generative Model:** Lipi is a classifier and does not support Ollama GGUF text generation; see [docs/ollama_compatibility.md](docs/ollama_compatibility.md) for using Lipi as a router alongside Ollama.
-
----
+- **Short Messages (`<= 4` words):** `77.36%` accuracy on unconstrained 1–4 word Romanized snippets (`85.13%` selective accuracy when `!uncertain`). Short ambiguous tokens like `"na"`, `"seri"`, or `"in"` legitimately overlap across multiple languages.
+- **Romanized Maithili (`mai`) & Nepali (`ne`) OOD:** Improved sharply in `v2.0.0` (`mai` Bhasha F1 `50.88%` -> `70.89%`; `ne` Strict OOD F1 `78.30%`), though overlapping Devanagari vocabulary written in informal Latin remains challenging.
+- **Native IndicCorpV2 Konkani (`gom.txt`) Audit:** When evaluated against unfiltered `IndicCorpV2/gom.txt`, accuracy is `18.50%` because `323 / 400` rows in that upstream corpus are actually Marathi (`19.3%` Marathi markers vs `2.6%` Konkani). On verified clean Konkani (`Bhasha Test` + `konkani-bench`), Lipi Next achieves `98.83%` F1 and `100.0%` respectively.
+- **Span Attribute Granularity:** The contextual word-span tagger classifies tokens as Indic vs. English and attributes Indic runs to the dominant matrix Indic language; simultaneous two-Indic-language mixing within pure Latin script is not split word-by-word across Indic pairs.
 
 ## Repository Structure
 
-```text
+```
 lipi/
-├── model/              # Quantized weights, config.json, model_card.md
-├── training/           # Data acquisition, cleaning, augmentation, training & competitor eval
-├── benchmarks/         # results.json, per_language.csv, confusion_matrix.json, latency.json
+├── model/
+│   ├── next/          # Lipi Next v2.0.0 weights (lipi-next-v2.bin.gz), config, metadata, model card
+│   └── v1.0.0/        # Immutable archived Lipi v1.0.0 weights, config, model card
+├── benchmarks/
+│   ├── next/          # Unmodified Next benchmark reports (JSON + CSV)
+│   ├── comparisons/   # v1 vs Next + external baseline comparisons & PNG charts
+│   └── v1.0.0/        # Immutable archived v1.0.0 benchmark reports
 ├── packages/
-│   ├── javascript/     # lipi-lid npm package (ESM, CJS, TypeScript, Browser + Node.js)
-│   └── python/         # lipi-lid PyPI package
-├── demo/               # CLI demo
-├── website/            # Live Cloudflare Pages site & browser-side playground
-├── tests/              # Python & JS test suites
-├── docs/               # Architecture, benchmarks, datasets, Product Hunt launch kit
-└── scripts/            # Reproducible benchmark & asset generation scripts
+│   ├── python/        # lipi-lid v2.0.0 Python package (NumPy-only, tests, pyproject.toml)
+│   └── javascript/    # lipi-lid v2.0.0 JS/TS package (ESM + CJS + d.ts, zero deps)
+├── training/          # Audits, dataset acquisition, zero-leakage splits, experiments, training & eval
+├── demo/              # CLI demo & Gradio Hugging Face Space app
+├── website/           # Cloudflare Pages live browser inference site (https://lipi-7h0.pages.dev)
+└── docs/              # Architecture, datasets, benchmarks, migration guide & launch assets
 ```
 
----
+## License
 
-## Citation
-
-If you use Lipi in academic or production work, please cite [CITATION.cff](CITATION.cff):
-
-```bibtex
-@software{goel2026lipi,
-  author = {Goel, Arin},
-  title = {Lipi: Lightweight, Privacy-First Language Identification for Romanized and Native Indian Languages},
-  year = {2026},
-  version = {1.0.0},
-  url = {https://github.com/A35-777/lipi}
-}
-```
-
-## Contributing & License
-
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensed under the [MIT License](LICENSE).
+MIT — [LICENSE](LICENSE)

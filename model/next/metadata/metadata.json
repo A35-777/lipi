@@ -1,0 +1,19 @@
+{
+  "parameter_counts": {
+    "latin_dual_mlp": 6582330,
+    "latin_wide_linear_262k": 5505045,
+    "span_word_ctx_65k": 65537,
+    "native_specialists_total": 1277967,
+    "total_trainable_parameters": 13430879
+  },
+  "bundle_sizes": {
+    "compressed_bytes": 10008720,
+    "compressed_mib": 9.545,
+    "compressed_mb": 10.009,
+    "raw_bytes": 14733156,
+    "raw_mib": 14.051,
+    "raw_mb": 14.733
+  },
+  "seed": 42,
+  "dataset_version": "lipi-next-2026.12"
+}

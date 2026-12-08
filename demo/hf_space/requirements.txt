@@ -1,3 +1,3 @@
 gradio>=5.0.0
 numpy>=1.23.0
-lipi-lid @ git+https://github.com/A35-777/lipi.git#subdirectory=packages/python
+lipi-lid @ git+https://github.com/A35-777/lipi.git@lipi-next#subdirectory=packages/python

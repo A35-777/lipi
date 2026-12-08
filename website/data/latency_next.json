@@ -1,0 +1,13 @@
+{
+  "model_load_ms": 553.74,
+  "weights_compressed_bytes": 10008720,
+  "weights_compressed_mib": 9.545,
+  "weights_compressed_mb": 10.009,
+  "memory_delta_mib": 53.78,
+  "single_avg_ms": 2.7692,
+  "single_p50_ms": 2.3753,
+  "single_p95_ms": 6.5807,
+  "detailed_avg_ms": 5.4573,
+  "batch_256_total_ms": 645.33,
+  "throughput_docs_per_sec": 396.7
+}

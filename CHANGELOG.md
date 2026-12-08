@@ -2,9 +2,21 @@
 
 All notable changes to **Lipi** are documented in this file.
 
+## [2.0.0] - 2026-12-08 (Lipi Next)
+### Added
+- **Lipi Next Model (`lipi-next-v2.bin.gz`, Format `LIPI` v2):** Upgraded Dual-Bag SubwordMLP (`49,152` word/bigram buckets + `65,536` boundary char-ngram buckets, `H=192`) + `262,144`-bucket Wide-Linear classifier + cleaned Dual Native Specialists + Contextual Word/Span Code-Mixing Tagger (`65,536` buckets, `int8` quantized). Footprint: `9.55 MiB` (`10.01 MB`) compressed, `14.05 MiB` (`14.73 MB`) raw (`17,843,435` total trainable parameters).
+- **`detect_detailed()` (Python) & `detectDetailed()` (JS/TS):** Word/span-level code-mixing analysis returning `languages_detected` / `languagesDetected` and contiguous `segments` (`[["yaar", "hi"], ["that meeting was so boring", "en"]]`), achieving `96.50%` Macro Span-F1 (`96.61%` token accuracy) on held-out `CodeMixBench`.
+- **Strict Zero-Exposure External OOD & Short-Message Benchmarks:** Added unseen evaluation benchmarks across 9 external Romanized/English sources (`3,981` samples -> `89.43%` vs `73.05%` in v1.0.0) and dedicated short messages `<= 4` words (`1,952` Rom+En samples -> `77.36%` vs `72.18%` in v1.0.0, `85.13%` selective accuracy).
+- **`prepublishOnly` & Packaging Safety:** Enforced dual ESM/CJS/TypeScript + bundled weight tests before npm publish, fixed ESM `import.meta.url` resolution precedence, and archived `v1.0.0` immutably under `model/v1.0.0/` and `benchmarks/v1.0.0/`.
+
+### Fixed
+- **Konkani (`kok`) & Maithili (`mai`) Data Corruption:** Removed Marathi-contaminated `IndicCorpV2` `gom.txt` from training (`19.3%` Marathi markers) and cleaned `Bhasha-Abhijnaanam` Maithili English misannotations (`24.9%`), lifting Romanized `kok` F1 (`63.87%` -> `84.35%`) and `mai` F1 (`50.88%` -> `70.89%`).
+- **Dakshina Code-Mixed Regression:** Eliminated English sentence bias on code-mixed sentences, lifting Dakshina code-mix accuracy from `76.90%` -> `95.44%` (+18.53 pp).
+- **Binary (`MiB`) vs. Decimal (`MB`) Unit Consistency:** Standardized size reporting across docs, SDK READMEs, and model cards.
+
 ## [1.0.0] - 2026-12-07
 ### Added
-- **Lipi v1.0.0 Model:** Script-routed, quantized two-stage language identification model supporting 22 Indian languages + English in both Romanized and native scripts.
+- **Lipi v1.0.0 Model:** Script-routed, quantized two-stage language identification model supporting 22 Indian languages + English in both Romanized and native scripts (`5.91 MiB` / `6.20 MB` compressed).
 - **Calibrated Confidence & Ambiguity Detection:** Temperature-scaled probabilities, uncertainty flagging for short/non-linguistic inputs, and honest ambiguity reporting on closely related language pairs (`hi`/`ur`, `bn`/`as`, `ta`/`ml`, `hi`/`mr`, `pa`/`sd`).
 - **Code-Mixing Detection:** Hybrid script-mixing and lexical token ratio estimation.
 - **JavaScript/TypeScript SDK (`lipi-lid`):** Zero-dependency ESM/CJS + TypeScript package for Browser and Node.js.

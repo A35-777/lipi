@@ -1,5 +1,5 @@
 # Raw datasets, caches, local virtualenvs, build artifacts
-data/
+/data/
 .venv/
 .venv312/
 __pycache__/
@@ -8,15 +8,17 @@ __pycache__/
 *.pyd
 .pytest_cache/
 node_modules/
-dist/
+/dist/
+/packages/*/dist/
+/packages/*/*.tgz
 build/
 *.egg-info/
 .DS_Store
 Thumbs.db
 *.tmp
 *.log
-experiments/
-models_scratch/
+/experiments/
+/models_scratch/
 .env
 *.pem
 *.key

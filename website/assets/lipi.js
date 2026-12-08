@@ -23,7 +23,9 @@ var LANGUAGE_NAMES = {
   mni: "Manipuri",
   doi: "Dogri",
   sat: "Santali",
-  unknown: "Unknown"
+  unknown: "Unknown",
+  uncertain: "Uncertain",
+  other: "Other"
 };
 var UNIQUE_SCRIPT_LANG = {
   Tamil: "ta",
@@ -304,15 +306,18 @@ function detectLexicalCodemix(text, predictedLang, isMixedScript) {
 // src/index.ts
 var TEXT_ENCODER = new TextEncoder();
 var TEXT_DECODER = new TextDecoder();
-function fnv1a32Bytes(bytes, start, end) {
+var ALPHA_RE = /[a-zA-Z]/;
+var HYPH_SUFFIX_RE = /^([a-z0-9']+)-(e|r|er|te|ta|il|ku|la|oda|nu|ki|lo|na|chi|cha|chya|mein|se)$/;
+function fnv1a32Str(str) {
+  const b = TEXT_ENCODER.encode(str);
   let h = 2166136261;
-  for (let i = start; i < end; i++) {
-    h ^= bytes[i];
+  for (let i = 0; i < b.length; i++) {
+    h ^= b[i];
     h = Math.imul(h, 16777619) >>> 0;
   }
   return h;
 }
-function extractFnvHashes(text, maxTokens = 520) {
+function extractV1Hashes(text, maxTokens = 520) {
   const norm = text.toLowerCase().trim().replace(/\s+/g, " ");
   if (!norm) return new Uint32Array([0]);
   const feats = [];
@@ -320,10 +325,7 @@ function extractFnvHashes(text, maxTokens = 520) {
   const wLimit = Math.min(45, words.length);
   for (let i = 0; i < wLimit; i++) {
     const w = words[i];
-    if (w.length >= 2) {
-      const b = TEXT_ENCODER.encode("w:" + w);
-      feats.push(fnv1a32Bytes(b, 0, b.length));
-    }
+    if (w.length >= 2) feats.push(fnv1a32Str("w:" + w));
   }
   const chars = Array.from(`^${norm}$`);
   const n = chars.length;
@@ -332,25 +334,106 @@ function extractFnvHashes(text, maxTokens = 520) {
     if (n >= k) {
       const limit = Math.min(n - k + 1, perKCap);
       for (let i = 0; i < limit; i++) {
-        const sub = chars.slice(i, i + k).join("");
-        const b = TEXT_ENCODER.encode(sub);
-        feats.push(fnv1a32Bytes(b, 0, b.length));
+        feats.push(fnv1a32Str(chars.slice(i, i + k).join("")));
       }
     }
   }
   if (feats.length === 0) feats.push(0);
   return Uint32Array.from(feats.slice(0, maxTokens));
 }
+function extractDualHashes(text, maxWords = 84, maxChars = 440) {
+  const norm = text.toLowerCase().trim().replace(/\s+/g, " ");
+  if (!norm) return { wa: new Uint32Array([0]), ca: new Uint32Array([0]), wc: 0 };
+  const words = norm.split(" ").slice(0, 45);
+  const wc = words.length;
+  const lbin = wc <= 2 ? "s1" : wc <= 4 ? "s2" : wc <= 10 ? "s3" : "s4";
+  const wFeats = [fnv1a32Str("L:" + lbin)];
+  for (let wi = 0; wi < wc; wi++) {
+    const w = words[wi];
+    wFeats.push(fnv1a32Str("w:" + w));
+    if (wi + 1 < wc) {
+      wFeats.push(fnv1a32Str(`b:${w}_${words[wi + 1]}`));
+    }
+  }
+  const chars = Array.from(`^${norm}$`);
+  const pn = chars.length;
+  const perKCap = Math.max(72, Math.floor(maxChars / 4));
+  const cFeats = [];
+  for (const k of [3, 4, 5, 2]) {
+    if (pn >= k) {
+      const limit = Math.min(pn - k + 1, perKCap);
+      for (let i = 0; i < limit; i++) {
+        cFeats.push(fnv1a32Str(chars.slice(i, i + k).join("")));
+      }
+    }
+  }
+  if (cFeats.length === 0) cFeats.push(0);
+  return {
+    wa: Uint32Array.from(wFeats.slice(0, maxWords)),
+    ca: Uint32Array.from(cFeats.slice(0, maxChars)),
+    wc
+  };
+}
+function isOtherToken(tok) {
+  const t = tok.trim();
+  if (!t) return true;
+  if (t.startsWith("@") || t.startsWith("http") || t.startsWith("www.")) return true;
+  return !ALPHA_RE.test(t);
+}
+function cleanWord(tok) {
+  return tok.toLowerCase().replace(/^[#@"'(]+/, "").replace(/[.,!?;:"')]+$/, "");
+}
+function onlyLowerAscii(w) {
+  return w.replace(/[^a-z]/g, "");
+}
+function extractWordCtxHashes(tokens, idx) {
+  const raw = tokens[idx];
+  const w = onlyLowerAscii(cleanWord(raw));
+  if (!w) return [0];
+  const feats = [fnv1a32Str("W:" + w)];
+  if (raw.includes("-")) {
+    const parts = raw.toLowerCase().split("-");
+    if (parts.length >= 2 && parts[parts.length - 1]) {
+      feats.push(fnv1a32Str("HY:" + parts[parts.length - 1]));
+    }
+  }
+  const padded = `^${w}$`;
+  const n = padded.length;
+  for (const k of [2, 3, 4, 5]) {
+    if (n >= k) {
+      for (let i = 0; i <= n - k; i++) {
+        feats.push(fnv1a32Str("C:" + padded.slice(i, i + k)));
+      }
+    }
+  }
+  const lbin = w.length <= 2 ? "1" : w.length <= 4 ? "2" : w.length <= 7 ? "3" : "4";
+  feats.push(fnv1a32Str("LEN:" + lbin));
+  if (idx > 0) {
+    const pw = onlyLowerAscii(cleanWord(tokens[idx - 1]));
+    if (pw && !isOtherToken(tokens[idx - 1])) {
+      feats.push(fnv1a32Str("PW:" + pw));
+      if (pw.length >= 2) feats.push(fnv1a32Str("PSUF:" + pw.slice(-2)));
+    }
+  } else {
+    feats.push(fnv1a32Str("PW:<BOS>"));
+  }
+  if (idx + 1 < tokens.length) {
+    const nw = onlyLowerAscii(cleanWord(tokens[idx + 1]));
+    if (nw && !isOtherToken(tokens[idx + 1])) {
+      feats.push(fnv1a32Str("NW:" + nw));
+      if (nw.length >= 2) feats.push(fnv1a32Str("NSUF:" + nw.slice(0, 2)));
+    }
+  } else {
+    feats.push(fnv1a32Str("NW:<EOS>"));
+  }
+  return feats;
+}
 function f16ToF32(h) {
   const s = (h & 32768) >> 15;
   const e = (h & 31744) >> 10;
   const f = h & 1023;
-  if (e === 0) {
-    return (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
-  }
-  if (e === 31) {
-    return f ? NaN : (s ? -1 : 1) * Infinity;
-  }
+  if (e === 0) return (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
+  if (e === 31) return f ? NaN : (s ? -1 : 1) * Infinity;
   return (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + f / 1024);
 }
 function decodeFloat16Array(buf, byteOffset, count) {
@@ -386,9 +469,7 @@ function layerNorm(x, w, b, eps = 1e-5) {
   }
   const invStd = 1 / Math.sqrt(v / n + eps);
   const out = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    out[i] = (x[i] - mu) * invStd * w[i] + b[i];
-  }
+  for (let i = 0; i < n; i++) out[i] = (x[i] - mu) * invStd * w[i] + b[i];
   return out;
 }
 async function gunzipBytes(bytes) {
@@ -405,17 +486,52 @@ async function gunzipBytes(bytes) {
   return new Uint8Array(nodeZlib.gunzipSync(bytes));
 }
 var Lipi = class _Lipi {
+  bundleFormat;
+  version;
   latinLabels;
-  wMlp;
-  mlpBuckets;
-  mlpEmbDim;
+  enIdx;
+  // V2 fields
+  wMlpShort;
+  wMlpLong;
+  wBuckets;
+  wDim;
+  cBuckets;
+  cDim;
+  maxWords;
+  maxChars;
+  wEmbQ;
+  wEmbS;
+  cEmbQ;
+  cEmbS;
+  linBuckets;
+  linTemp;
+  linIdf;
+  linCoefQ;
+  linCoefS;
+  linInt;
+  // V2 span fields
+  hasSpan;
+  spanBuckets;
+  spanCoefS;
+  spanInt;
+  spanIdf;
+  spanCoefQ;
+  // Legacy V1 fallback fields
+  wMlpV1;
+  mlpBucketsV1;
+  mlpEmbDimV1;
+  fnvBucketsV1;
+  fnvTempV1;
+  maxTokensV1;
+  embQV1;
+  embSV1;
+  fnvIdfV1;
+  fnvCoefQV1;
+  fnvCoefSV1;
+  fnvIntV1;
+  // Shared MLP weights
   mlpHiddenDim;
   mlpTemp;
-  fnvBuckets;
-  fnvTemp;
-  maxTokens;
-  embQ;
-  embS;
   norm1W;
   norm1B;
   fc1W;
@@ -426,17 +542,12 @@ var Lipi = class _Lipi {
   headB;
   skipW;
   skipB;
-  fnvIdf;
-  fnvCoefQ;
-  fnvCoefS;
-  fnvInt;
   nativeModels;
   constructor(rawBytes) {
     const aligned = rawBytes.byteOffset % 4 === 0 ? rawBytes : rawBytes.slice();
     const buf = aligned.buffer;
     const baseOff = aligned.byteOffset;
-    const magic = TEXT_DECODER.decode(aligned.subarray(0, 4));
-    if (magic !== "LIPI") {
+    if (TEXT_DECODER.decode(aligned.subarray(0, 4)) !== "LIPI") {
       throw new Error("Invalid Lipi model bundle");
     }
     const dv = new DataView(buf, baseOff, aligned.byteLength);
@@ -451,23 +562,78 @@ var Lipi = class _Lipi {
     };
     const getF32 = (name) => {
       const t = tensors[name];
-      if (t.dtype === "float16") {
-        return decodeFloat16Array(buf, payloadBase + t.offset, getCount(t.shape));
-      }
+      if (t.dtype === "float16") return decodeFloat16Array(buf, payloadBase + t.offset, getCount(t.shape));
       return new Float32Array(buf, payloadBase + t.offset, getCount(t.shape));
     };
+    this.bundleFormat = header.format || "lipi-v1";
+    this.version = header.version || "1.0.0";
     const lm = header.latin;
     this.latinLabels = lm.labels;
-    this.wMlp = lm.w_mlp;
-    this.mlpBuckets = lm.mlp_buckets;
-    this.mlpEmbDim = lm.mlp_emb_dim;
-    this.mlpHiddenDim = lm.mlp_hidden_dim;
-    this.mlpTemp = lm.mlp_temp;
-    this.fnvBuckets = lm.fnv_buckets;
-    this.fnvTemp = lm.fnv_temp;
-    this.maxTokens = lm.max_tokens || 520;
-    this.embQ = getInt8("latn.mlp.emb_q");
-    this.embS = getF32("latn.mlp.emb_s");
+    this.enIdx = this.latinLabels.indexOf("en");
+    if (this.bundleFormat === "lipi-next-v2") {
+      this.wMlpShort = lm.w_mlp_short;
+      this.wMlpLong = lm.w_mlp_long;
+      this.wBuckets = lm.w_buckets;
+      this.wDim = lm.w_dim;
+      this.cBuckets = lm.c_buckets;
+      this.cDim = lm.c_dim;
+      this.mlpHiddenDim = lm.hidden_dim;
+      this.mlpTemp = lm.mlp_temp;
+      this.linBuckets = lm.lin_buckets;
+      this.linTemp = lm.lin_temp;
+      this.maxWords = lm.max_words || 84;
+      this.maxChars = lm.max_chars || 440;
+      this.wEmbQ = getInt8("latn.mlp.w_emb_q");
+      this.wEmbS = getF32("latn.mlp.w_emb_s");
+      this.cEmbQ = getInt8("latn.mlp.c_emb_q");
+      this.cEmbS = getF32("latn.mlp.c_emb_s");
+      this.linIdf = getF32("latn.lin.idf");
+      this.linCoefQ = getInt8("latn.lin.coef_q");
+      this.linCoefS = getF32("latn.lin.coef_s");
+      this.linInt = getF32("latn.lin.intercept");
+      const sm = header.span;
+      this.hasSpan = true;
+      this.spanBuckets = sm.buckets;
+      this.spanCoefS = sm.coef_s;
+      this.spanInt = sm.intercept;
+      this.spanIdf = getF32("span.idf");
+      this.spanCoefQ = getInt8("span.coef_q");
+      this.wMlpV1 = 0;
+      this.mlpBucketsV1 = 0;
+      this.mlpEmbDimV1 = 0;
+      this.fnvBucketsV1 = 0;
+      this.fnvTempV1 = 1;
+      this.maxTokensV1 = 520;
+    } else {
+      this.wMlpV1 = lm.w_mlp;
+      this.mlpBucketsV1 = lm.mlp_buckets;
+      this.mlpEmbDimV1 = lm.mlp_emb_dim;
+      this.mlpHiddenDim = lm.mlp_hidden_dim;
+      this.mlpTemp = lm.mlp_temp;
+      this.fnvBucketsV1 = lm.fnv_buckets;
+      this.fnvTempV1 = lm.fnv_temp;
+      this.maxTokensV1 = lm.max_tokens || 520;
+      this.embQV1 = getInt8("latn.mlp.emb_q");
+      this.embSV1 = getF32("latn.mlp.emb_s");
+      this.fnvIdfV1 = getF32("latn.fnv.idf");
+      this.fnvCoefQV1 = getInt8("latn.fnv.coef_q");
+      this.fnvCoefSV1 = getF32("latn.fnv.coef_s");
+      this.fnvIntV1 = getF32("latn.fnv.intercept");
+      this.wMlpShort = 0;
+      this.wMlpLong = 0;
+      this.wBuckets = 0;
+      this.wDim = 0;
+      this.cBuckets = 0;
+      this.cDim = 0;
+      this.maxWords = 84;
+      this.maxChars = 440;
+      this.linBuckets = 0;
+      this.linTemp = 1;
+      this.hasSpan = false;
+      this.spanBuckets = 0;
+      this.spanCoefS = 1;
+      this.spanInt = 0;
+    }
     this.norm1W = getF32("latn.mlp.norm1.weight");
     this.norm1B = getF32("latn.mlp.norm1.bias");
     this.fc1W = getF32("latn.mlp.fc1.weight");
@@ -478,10 +644,6 @@ var Lipi = class _Lipi {
     this.headB = getF32("latn.mlp.head.bias");
     this.skipW = getF32("latn.mlp.skip.weight");
     this.skipB = getF32("latn.mlp.skip.bias");
-    this.fnvIdf = getF32("latn.fnv.idf");
-    this.fnvCoefQ = getInt8("latn.fnv.coef_q");
-    this.fnvCoefS = getF32("latn.fnv.coef_s");
-    this.fnvInt = getF32("latn.fnv.intercept");
     this.nativeModels = /* @__PURE__ */ new Map();
     for (const [scName, meta] of Object.entries(header.native)) {
       this.nativeModels.set(scName, {
@@ -504,11 +666,8 @@ var Lipi = class _Lipi {
     const isBrowser = typeof window !== "undefined" && typeof fetch !== "undefined";
     if (options.modelPath && (options.modelPath.startsWith("http://") || options.modelPath.startsWith("https://") || options.modelPath.startsWith("/") || isBrowser)) {
       const resp = await fetch(options.modelPath);
-      if (!resp.ok) {
-        throw new Error(`Failed to fetch Lipi weights from ${options.modelPath}: HTTP ${resp.status}`);
-      }
-      const ab = await resp.arrayBuffer();
-      return new _Lipi(await gunzipBytes(new Uint8Array(ab)));
+      if (!resp.ok) throw new Error(`Failed to fetch Lipi weights from ${options.modelPath}: HTTP ${resp.status}`);
+      return new _Lipi(await gunzipBytes(new Uint8Array(await resp.arrayBuffer())));
     }
     const fs = await import("node:fs/promises");
     const path = await import("node:path");
@@ -516,12 +675,18 @@ var Lipi = class _Lipi {
     let targetPath = options.modelPath;
     if (!targetPath) {
       let here = "";
-      if (typeof __dirname !== "undefined") {
+      try {
+        if (import.meta && import.meta.url) {
+          here = path.dirname(url.fileURLToPath(import.meta.url));
+        }
+      } catch {
+      }
+      if (!here && typeof __dirname !== "undefined") {
         here = __dirname;
-      } else if (typeof import.meta !== "undefined" && import.meta.url) {
-        here = path.dirname(url.fileURLToPath(import.meta.url));
       }
       const candidates = [
+        path.resolve(here, "../weights/lipi-next-v2.bin.gz"),
+        path.resolve(here, "../../weights/lipi-next-v2.bin.gz"),
         path.resolve(here, "../weights/lipi-v1.bin.gz"),
         path.resolve(here, "../../weights/lipi-v1.bin.gz")
       ];
@@ -535,24 +700,23 @@ var Lipi = class _Lipi {
       }
     }
     if (!targetPath) {
-      throw new Error("Could not locate Lipi weights (lipi-v1.bin.gz). Pass { modelPath } explicitly.");
+      throw new Error("Could not locate Lipi weights (lipi-next-v2.bin.gz). Pass { modelPath } explicitly.");
     }
     const buf = await fs.readFile(targetPath);
     return new _Lipi(await gunzipBytes(new Uint8Array(buf)));
   }
-  scoreLatin(hashes) {
-    const D = this.mlpEmbDim;
+  scoreLatinV1(text) {
+    const hashes = extractV1Hashes(text, this.maxTokensV1);
+    const D = this.mlpEmbDimV1;
     const H = this.mlpHiddenDim;
     const C = this.latinLabels.length;
     const pooled = new Float32Array(D);
     const invN = 1 / hashes.length;
     for (let i = 0; i < hashes.length; i++) {
-      const b = hashes[i] % this.mlpBuckets;
-      const scale = this.embS[b] * invN;
+      const b = hashes[i] % this.mlpBucketsV1;
+      const scale = this.embSV1[b] * invN;
       const rowOff = b * D;
-      for (let d = 0; d < D; d++) {
-        pooled[d] += this.embQ[rowOff + d] * scale;
-      }
+      for (let d = 0; d < D; d++) pooled[d] += this.embQV1[rowOff + d] * scale;
     }
     const x = layerNorm(pooled, this.norm1W, this.norm1B);
     const hRaw = new Float32Array(H);
@@ -579,14 +743,14 @@ var Lipi = class _Lipi {
     const mlpProbs = softmaxInPlace(mlpLogits, this.mlpTemp);
     const fnvCounts = /* @__PURE__ */ new Map();
     for (let i = 0; i < hashes.length; i++) {
-      const b = hashes[i] % this.fnvBuckets;
+      const b = hashes[i] % this.fnvBucketsV1;
       fnvCounts.set(b, (fnvCounts.get(b) || 0) + 1);
     }
     const activeIds = [];
     const activeW = [];
     let normSq = 0;
     for (const [b, cnt] of fnvCounts.entries()) {
-      const w = (1 + Math.log(cnt)) * this.fnvIdf[b];
+      const w = (1 + Math.log(cnt)) * this.fnvIdfV1[b];
       activeIds.push(b);
       activeW.push(w);
       normSq += w * w;
@@ -595,27 +759,113 @@ var Lipi = class _Lipi {
     const fnvLogits = new Float32Array(C);
     for (let c = 0; c < C; c++) {
       let dot = 0;
-      const rowOff = c * this.fnvBuckets;
-      for (let k = 0; k < activeIds.length; k++) {
-        dot += activeW[k] * this.fnvCoefQ[rowOff + activeIds[k]];
-      }
-      fnvLogits[c] = dot * invNorm * this.fnvCoefS[c] + this.fnvInt[c];
+      const rowOff = c * this.fnvBucketsV1;
+      for (let k = 0; k < activeIds.length; k++) dot += activeW[k] * this.fnvCoefQV1[rowOff + activeIds[k]];
+      fnvLogits[c] = dot * invNorm * this.fnvCoefSV1[c] + this.fnvIntV1[c];
     }
-    const fnvProbs = softmaxInPlace(fnvLogits, this.fnvTemp);
+    const fnvProbs = softmaxInPlace(fnvLogits, this.fnvTempV1);
     const out = new Float32Array(C);
-    const wLin = 1 - this.wMlp;
-    for (let c = 0; c < C; c++) {
-      out[c] = this.wMlp * mlpProbs[c] + wLin * fnvProbs[c];
-    }
+    const wLin = 1 - this.wMlpV1;
+    for (let c = 0; c < C; c++) out[c] = this.wMlpV1 * mlpProbs[c] + wLin * fnvProbs[c];
     return out;
   }
-  scoreNative(hashes, scriptFamily) {
+  scoreLatin(text) {
+    if (this.bundleFormat !== "lipi-next-v2") return this.scoreLatinV1(text);
+    const { wa, ca, wc } = extractDualHashes(text, this.maxWords, this.maxChars);
+    const D = this.wDim + this.cDim;
+    const H = this.mlpHiddenDim;
+    const C = this.latinLabels.length;
+    const pooled = new Float32Array(D);
+    const invW = 1 / wa.length;
+    for (let i = 0; i < wa.length; i++) {
+      const b = wa[i] % this.wBuckets;
+      const sc = this.wEmbS[b] * invW;
+      const rowOff = b * this.wDim;
+      for (let d = 0; d < this.wDim; d++) pooled[d] += this.wEmbQ[rowOff + d] * sc;
+    }
+    const invC = 1 / ca.length;
+    for (let i = 0; i < ca.length; i++) {
+      const b = ca[i] % this.cBuckets;
+      const sc = this.cEmbS[b] * invC;
+      const rowOff = b * this.cDim;
+      for (let d = 0; d < this.cDim; d++) pooled[this.wDim + d] += this.cEmbQ[rowOff + d] * sc;
+    }
+    const x = layerNorm(pooled, this.norm1W, this.norm1B);
+    const hRaw = new Float32Array(H);
+    for (let j = 0; j < H; j++) {
+      let acc = this.fc1B[j];
+      const rowOff = j * D;
+      for (let d = 0; d < D; d++) acc += x[d] * this.fc1W[rowOff + d];
+      hRaw[j] = acc;
+    }
+    const hNorm = layerNorm(hRaw, this.norm2W, this.norm2B);
+    for (let j = 0; j < H; j++) {
+      const v = hNorm[j];
+      hNorm[j] = 0.5 * v * (1 + Math.tanh(0.7978845608028654 * (v + 0.044715 * v * v * v)));
+    }
+    const mlpLogits = new Float32Array(C);
+    for (let c = 0; c < C; c++) {
+      let acc = this.headB[c] + this.skipB[c];
+      const hOff = c * H;
+      for (let j = 0; j < H; j++) acc += hNorm[j] * this.headW[hOff + j];
+      const sOff = c * D;
+      for (let d = 0; d < D; d++) acc += x[d] * this.skipW[sOff + d];
+      mlpLogits[c] = acc;
+    }
+    const mlpProbs = softmaxInPlace(mlpLogits, this.mlpTemp);
+    const counts = /* @__PURE__ */ new Map();
+    for (let i = 0; i < wa.length; i++) {
+      const b = wa[i] % this.linBuckets;
+      counts.set(b, (counts.get(b) || 0) + 1);
+    }
+    for (let i = 0; i < ca.length; i++) {
+      const b = ca[i] % this.linBuckets;
+      counts.set(b, (counts.get(b) || 0) + 1);
+    }
+    const ids = [];
+    const ws = [];
+    let normSq = 0;
+    for (const [b, cnt] of counts.entries()) {
+      const w = (1 + Math.log(cnt)) * this.linIdf[b];
+      ids.push(b);
+      ws.push(w);
+      normSq += w * w;
+    }
+    const invNorm = normSq > 0 ? 1 / Math.sqrt(normSq) : 1;
+    const linLogits = new Float32Array(C);
+    for (let c = 0; c < C; c++) {
+      let dot = 0;
+      const rowOff = c * this.linBuckets;
+      for (let k = 0; k < ids.length; k++) dot += ws[k] * this.linCoefQ[rowOff + ids[k]];
+      linLogits[c] = dot * invNorm * this.linCoefS[c] + this.linInt[c];
+    }
+    const linProbs = softmaxInPlace(linLogits, this.linTemp);
+    const wMlp = wc <= 4 ? this.wMlpShort : this.wMlpLong;
+    const wLin = 1 - wMlp;
+    const out = new Float32Array(C);
+    for (let c = 0; c < C; c++) out[c] = wMlp * mlpProbs[c] + wLin * linProbs[c];
+    return out;
+  }
+  scoreNative(text, scriptFamily) {
     const m = this.nativeModels.get(scriptFamily);
     const C = m.labels.length;
     const counts = /* @__PURE__ */ new Map();
-    for (let i = 0; i < hashes.length; i++) {
-      const b = hashes[i] % m.buckets;
-      counts.set(b, (counts.get(b) || 0) + 1);
+    if (this.bundleFormat === "lipi-next-v2") {
+      const { wa, ca } = extractDualHashes(text, 84, 440);
+      for (let i = 0; i < wa.length; i++) {
+        const b = wa[i] % m.buckets;
+        counts.set(b, (counts.get(b) || 0) + 1);
+      }
+      for (let i = 0; i < ca.length; i++) {
+        const b = ca[i] % m.buckets;
+        counts.set(b, (counts.get(b) || 0) + 1);
+      }
+    } else {
+      const hashes = extractV1Hashes(text, this.maxTokensV1);
+      for (let i = 0; i < hashes.length; i++) {
+        const b = hashes[i] % m.buckets;
+        counts.set(b, (counts.get(b) || 0) + 1);
+      }
     }
     const ids = [];
     const ws = [];
@@ -631,30 +881,150 @@ var Lipi = class _Lipi {
     for (let c = 0; c < C; c++) {
       let dot = 0;
       const rowOff = c * m.buckets;
-      for (let k = 0; k < ids.length; k++) {
-        dot += ws[k] * m.coefQ[rowOff + ids[k]];
-      }
+      for (let k = 0; k < ids.length; k++) dot += ws[k] * m.coefQ[rowOff + ids[k]];
       logits[c] = dot * invNorm * m.coefS[c] + m.intercept[c];
     }
     return { labels: m.labels, probs: softmaxInPlace(logits, m.temp) };
   }
-  detect(text, topK = 3) {
-    const t0 = performance.now();
-    if (typeof text !== "string") {
-      throw new TypeError("Input text must be a string");
+  scoreSpanTokens(tokens) {
+    if (!this.hasSpan) return tokens.map((tk) => isOtherToken(tk) ? null : 0.5);
+    const probs = [];
+    const b = this.spanBuckets;
+    for (let idx = 0; idx < tokens.length; idx++) {
+      const tk = tokens[idx];
+      if (isOtherToken(tk)) {
+        probs.push(null);
+        continue;
+      }
+      const hs = extractWordCtxHashes(tokens, idx);
+      const counts = /* @__PURE__ */ new Map();
+      for (let i = 0; i < hs.length; i++) {
+        const bk = hs[i] % b;
+        counts.set(bk, (counts.get(bk) || 0) + 1);
+      }
+      let normSq = 0;
+      let dot = 0;
+      for (const [bk, cnt] of counts.entries()) {
+        const w = (1 + Math.log(cnt)) * this.spanIdf[bk];
+        normSq += w * w;
+        dot += w * this.spanCoefQ[bk];
+      }
+      const invNorm = normSq > 0 ? 1 / Math.sqrt(normSq) : 1;
+      const logit = Math.max(-20, Math.min(20, dot * invNorm * this.spanCoefS + this.spanInt));
+      let p = 1 / (1 + Math.exp(-logit));
+      if (HYPH_SUFFIX_RE.test(tk.toLowerCase().replace(/[.,!?;:]+$/, ""))) p = Math.max(p, 0.85);
+      probs.push(p);
     }
+    return probs;
+  }
+  buildSegments(norm, primaryLang, tokenProbs) {
+    const toks = norm.split(" ");
+    if (toks.length === 0 || toks.length === 1 && !toks[0]) return { segments: [], languagesDetected: [] };
+    const tProbs = tokenProbs ?? (this.hasSpan ? this.scoreSpanTokens(toks) : null);
+    let matrixIndic = primaryLang;
+    if (primaryLang === "en" && tProbs) {
+      const indToks = toks.filter((_, i) => tProbs[i] !== null && tProbs[i] >= 0.62);
+      if (indToks.length > 0) {
+        const pInd = this.scoreLatin(indToks.join(" "));
+        if (this.enIdx >= 0) pInd[this.enIdx] = 0;
+        let bestI = 0;
+        for (let i = 1; i < pInd.length; i++) if (pInd[i] > pInd[bestI]) bestI = i;
+        matrixIndic = this.latinLabels[bestI];
+      }
+    }
+    const domNormScript = profileScripts(norm).dominantScript;
+    const rawTagged = [];
+    for (let idx = 0; idx < toks.length; idx++) {
+      const tk = toks[idx];
+      const sc = profileScripts(tk);
+      if (sc.totalAlpha === 0 || isOtherToken(tk)) {
+        rawTagged.push([tk, "other", "other", 1, false]);
+        continue;
+      }
+      const dom = sc.dominantScript;
+      if (dom !== "Latin") {
+        let lg = primaryLang;
+        if (dom in UNIQUE_SCRIPT_LANG) {
+          lg = UNIQUE_SCRIPT_LANG[dom];
+        } else if (this.nativeModels.has(dom)) {
+          const nm = this.nativeModels.get(dom);
+          if (domNormScript === dom && nm.labels.includes(primaryLang)) {
+            lg = primaryLang;
+          } else {
+            const res = this.scoreNative(tk, dom);
+            let bi = 0;
+            for (let i = 1; i < res.probs.length; i++) if (res.probs[i] > res.probs[bi]) bi = i;
+            lg = res.labels[bi];
+          }
+        }
+        rawTagged.push([tk, lg, "native", 0.98, false]);
+        continue;
+      }
+      const pInd = tProbs && tProbs[idx] !== null ? tProbs[idx] : 0.5;
+      let alphaLen = 0;
+      for (let i = 0; i < tk.length; i++) {
+        const ch = tk[i];
+        if (ch >= "a" && ch <= "z" || ch >= "A" && ch <= "Z") alphaLen++;
+      }
+      if (alphaLen < 2 || pInd >= 0.4 && pInd <= 0.6) {
+        rawTagged.push([tk, "uncertain", "uncertain", Number(Math.max(pInd, 1 - pInd).toFixed(4)), true]);
+      } else if (pInd > 0.6) {
+        const lg = matrixIndic !== "en" ? matrixIndic : primaryLang;
+        rawTagged.push([tk, lg, "romanized", Number(pInd.toFixed(4)), false]);
+      } else {
+        rawTagged.push([tk, "en", "english", Number((1 - pInd).toFixed(4)), false]);
+      }
+    }
+    const segments = [];
+    for (const [tk, lg, st, conf, unc] of rawTagged) {
+      if (segments.length > 0 && segments[segments.length - 1].language === lg && segments[segments.length - 1].writingStyle === st) {
+        const prev = segments[segments.length - 1];
+        prev.text = `${prev.text} ${tk}`;
+        prev.confidence = Number(((prev.confidence + conf) / 2).toFixed(4));
+      } else {
+        segments.push({
+          text: tk,
+          language: lg,
+          languageName: LANGUAGE_NAMES[lg] || lg,
+          writingStyle: st,
+          confidence: conf,
+          isUncertain: unc
+        });
+      }
+    }
+    const counts = /* @__PURE__ */ new Map();
+    for (const seg of segments) {
+      if (seg.language !== "other" && seg.language !== "uncertain" && seg.language !== "unknown") {
+        counts.set(seg.language, (counts.get(seg.language) || 0) + seg.text.split(" ").length);
+      }
+    }
+    const ordered = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).map((e) => e[0]);
+    if (primaryLang !== "unknown" && primaryLang !== "uncertain") {
+      const i = ordered.indexOf(primaryLang);
+      if (i > 0) ordered.splice(i, 1);
+      if (i !== 0) ordered.unshift(primaryLang);
+    }
+    return { segments, languagesDetected: ordered };
+  }
+  runCore(text, topK, computeSegments) {
+    const t0 = performance.now();
+    if (typeof text !== "string") throw new TypeError("Input text must be a string");
     const norm = normalizeInput(text);
     const sc = profileScripts(norm);
     if (!norm || sc.totalAlpha === 0) {
       return {
+        primaryLanguage: "unknown",
         language: "unknown",
         languageName: "Unknown",
         writingStyle: "unknown",
         confidence: 0,
+        isCodeMixed: false,
         codeMixed: false,
         isUncertain: true,
         isAmbiguous: false,
         script: "Unknown",
+        languagesDetected: [],
+        segments: [],
         alternatives: [],
         latencyMs: Number((performance.now() - t0).toFixed(3))
       };
@@ -665,15 +1035,13 @@ var Lipi = class _Lipi {
     if (domScript === "Latin" && isMixed) {
       let topIndic = "";
       let topCnt = 0;
-      for (const [k2, v] of Object.entries(sc.counts)) {
-        if (k2 !== "Latin" && v > topCnt) {
+      for (const [k, v] of Object.entries(sc.counts)) {
+        if (k !== "Latin" && v > topCnt) {
           topCnt = v;
-          topIndic = k2;
+          topIndic = k;
         }
       }
-      if (topIndic && topCnt >= 3 && topCnt / sc.totalAlpha >= 0.15) {
-        domScript = topIndic;
-      }
+      if (topIndic && topCnt >= 3 && topCnt / sc.totalAlpha >= 0.15) domScript = topIndic;
     }
     if (domScript !== "Latin" && isMixed) {
       let buf = "";
@@ -690,32 +1058,95 @@ var Lipi = class _Lipi {
     if (domScript in UNIQUE_SCRIPT_LANG) {
       const lang = UNIQUE_SCRIPT_LANG[domScript];
       const conf = Number(Math.min(0.999, Math.max(0.8, sc.dominantRatio)).toFixed(4));
+      let segments2 = [];
+      let languagesDetected2 = [lang];
+      if (computeSegments) {
+        const built = this.buildSegments(norm, lang, null);
+        segments2 = built.segments;
+        languagesDetected2 = built.languagesDetected;
+      } else if (isMixed && (sc.counts["Latin"] || 0) >= 2) {
+        languagesDetected2 = [lang, "en"];
+      }
       return {
+        primaryLanguage: lang,
         language: lang,
         languageName: LANGUAGE_NAMES[lang] || lang,
         writingStyle: isMixed ? "mixed" : "native",
         confidence: conf,
+        isCodeMixed: isMixed,
         codeMixed: isMixed,
         isUncertain: sc.totalAlpha < 3,
         isAmbiguous: false,
         script: domScript,
+        languagesDetected: languagesDetected2,
+        segments: segments2,
         alternatives: [{ language: lang, languageName: LANGUAGE_NAMES[lang] || lang, confidence: conf }],
         latencyMs: Number((performance.now() - t0).toFixed(3))
       };
     }
-    const hashes = extractFnvHashes(scoringText, this.maxTokens);
+    const toks = norm.split(" ");
+    let tokProbs = null;
     let candLabels;
     let probs;
     let baseStyle;
+    let spanCm = false;
     if (this.nativeModels.has(domScript)) {
-      const res = this.scoreNative(hashes, domScript);
+      const res = this.scoreNative(scoringText, domScript);
       candLabels = res.labels;
       probs = res.probs;
       baseStyle = isMixed ? "mixed" : "native";
     } else {
       candLabels = this.latinLabels;
-      probs = this.scoreLatin(hashes);
+      const probsFull = this.scoreLatin(scoringText);
+      probs = probsFull;
       baseStyle = "latin";
+      if (this.hasSpan && toks.length >= 2) {
+        const enProbFull = this.enIdx >= 0 ? probsFull[this.enIdx] : 0;
+        let topFullIdx = 0;
+        for (let i = 1; i < probsFull.length; i++) if (probsFull[i] > probsFull[topFullIdx]) topFullIdx = i;
+        const hasHyphCand = toks.some((tk) => tk.includes("-") && HYPH_SUFFIX_RE.test(tk.toLowerCase().replace(/[.,!?;:]+$/, "")));
+        if (computeSegments || enProbFull >= 0.05 || hasHyphCand || detectLexicalCodemix(norm, candLabels[topFullIdx], isMixed)) {
+          tokProbs = this.scoreSpanTokens(toks);
+          const indToks = [];
+          const lowerIndToks = [];
+          let enCnt = 0;
+          let hasHyph = false;
+          let maxP = 0;
+          for (let i = 0; i < toks.length; i++) {
+            const tk = toks[i];
+            const p = tokProbs[i];
+            if (p === null) continue;
+            if (p > maxP) maxP = p;
+            const isH = HYPH_SUFFIX_RE.test(tk.toLowerCase().replace(/[.,!?;:]+$/, ""));
+            if (isH) hasHyph = true;
+            const alphaOnly = tk.replace(/[^a-zA-Z]/g, "");
+            const isTitle = alphaOnly.length >= 2 && alphaOnly[0] >= "A" && alphaOnly[0] <= "Z" && alphaOnly.slice(1) === alphaOnly.slice(1).toLowerCase();
+            if (p >= 0.68) {
+              indToks.push(tk);
+              if (!isTitle && p >= 0.72 || isH) lowerIndToks.push(tk);
+            } else if (p <= 0.35) {
+              enCnt++;
+            }
+          }
+          const strongCodemix = lowerIndToks.length >= 2 && enCnt >= 1 || hasHyph && indToks.length >= 1 && enCnt >= 1;
+          const singleStrong = lowerIndToks.length === 1 && enCnt >= 2 && maxP >= 0.92 && enProbFull < 0.96;
+          if (strongCodemix || singleStrong) {
+            spanCm = true;
+            const pInd = this.scoreLatin(indToks.join(" "));
+            if (this.enIdx >= 0) {
+              pInd[this.enIdx] = 0;
+              let sVal = 0;
+              for (let j = 0; j < pInd.length; j++) sVal += pInd[j];
+              if (sVal > 0) {
+                const wInd = lowerIndToks.length >= 2 || hasHyph || enProbFull < 0.92 ? 0.72 : 0.55;
+                const fused = new Float32Array(pInd.length);
+                for (let j = 0; j < pInd.length; j++) fused[j] = (1 - wInd) * probsFull[j] + wInd * (pInd[j] / sVal);
+                probs = fused;
+              }
+            }
+          }
+        }
+      }
     }
     const indices = Array.from({ length: probs.length }, (_, i) => i).sort((a, b) => probs[b] - probs[a]);
     const top1Lang = candLabels[indices[0]];
@@ -725,36 +1156,70 @@ var Lipi = class _Lipi {
     const isUncertain = sc.totalAlpha < 4 || top1Prob < 0.45;
     const margin = top1Prob - top2Prob;
     const isAmbiguous = margin < 0.16 || isAmbiguousPair(top1Lang, top2Lang) && top1Prob < 0.72 && top2Prob >= 0.15;
+    const lexCm = detectLexicalCodemix(norm, top1Lang, isMixed);
+    const codeMixed = Boolean(isMixed || spanCm || lexCm);
     let writingStyle;
     if (baseStyle === "latin") {
-      if (top1Lang === "en") writingStyle = "english";
-      else if (isMixed) writingStyle = "mixed";
+      if (top1Lang === "en" && !codeMixed) writingStyle = "english";
+      else if (isMixed || codeMixed && top1Lang === "en") writingStyle = "mixed";
       else writingStyle = "romanized";
     } else {
       writingStyle = baseStyle;
     }
-    const codeMixed = detectLexicalCodemix(norm, top1Lang, isMixed);
-    const k = Math.max(1, topK);
-    const alternatives = indices.slice(0, k).map((idx) => ({
+    const alternatives = indices.slice(0, Math.max(1, topK)).map((idx) => ({
       language: candLabels[idx],
       languageName: LANGUAGE_NAMES[candLabels[idx]] || candLabels[idx],
       confidence: Number(probs[idx].toFixed(4))
     }));
+    let segments = [];
+    let languagesDetected = [top1Lang];
+    if (computeSegments) {
+      const built = this.buildSegments(norm, top1Lang, tokProbs);
+      segments = built.segments;
+      languagesDetected = built.languagesDetected;
+    } else if (codeMixed && top1Lang !== "en") {
+      languagesDetected = [top1Lang, "en"];
+    }
     return {
+      primaryLanguage: top1Lang,
       language: top1Lang,
       languageName: LANGUAGE_NAMES[top1Lang] || top1Lang,
       writingStyle,
       confidence: Number(top1Prob.toFixed(4)),
+      isCodeMixed: codeMixed,
       codeMixed,
       isUncertain,
       isAmbiguous,
       script: domScript,
+      languagesDetected,
+      segments,
       alternatives,
       latencyMs: Number((performance.now() - t0).toFixed(3))
     };
   }
+  detect(text, topK = 3) {
+    const res = this.runCore(text, topK, false);
+    return {
+      language: res.language,
+      languageName: res.languageName,
+      writingStyle: res.writingStyle,
+      confidence: res.confidence,
+      codeMixed: res.codeMixed,
+      isUncertain: res.isUncertain,
+      isAmbiguous: res.isAmbiguous,
+      script: res.script,
+      alternatives: res.alternatives,
+      latencyMs: res.latencyMs
+    };
+  }
+  detectDetailed(text, topK = 3) {
+    return this.runCore(text, topK, true);
+  }
   detectBatch(texts, topK = 3) {
     return texts.map((t) => this.detect(t, topK));
+  }
+  detectDetailedBatch(texts, topK = 3) {
+    return texts.map((t) => this.detectDetailed(t, topK));
   }
 };
 export {

@@ -1,0 +1,110 @@
+{
+  "name": "Lipi Next",
+  "version": "2.0.0",
+  "architecture": "Three-Stage Script-Routed DualBagSubwordMLP + Wide-262k WordBigram Linear + Native Dual Specialists + Contextual Word-Span CodeMix Tagger",
+  "latin_classes": [
+    "as",
+    "bn",
+    "brx",
+    "en",
+    "gu",
+    "hi",
+    "kn",
+    "kok",
+    "ks",
+    "mai",
+    "ml",
+    "mni",
+    "mr",
+    "ne",
+    "or",
+    "pa",
+    "sa",
+    "sd",
+    "ta",
+    "te",
+    "ur"
+  ],
+  "native_specialists": {
+    "Devanagari": {
+      "buckets": 131072,
+      "labels": [
+        "brx",
+        "doi",
+        "hi",
+        "kok",
+        "ks",
+        "mai",
+        "mr",
+        "ne",
+        "sa"
+      ],
+      "temp": 1.0
+    },
+    "Bengali": {
+      "buckets": 16384,
+      "labels": [
+        "as",
+        "bn",
+        "mni"
+      ],
+      "temp": 0.9
+    },
+    "Arabic": {
+      "buckets": 16384,
+      "labels": [
+        "ks",
+        "sd",
+        "ur"
+      ],
+      "temp": 1.4
+    }
+  },
+  "span_model": {
+    "buckets": 65536,
+    "dev_metrics": {
+      "tokens_evaluated": 7758,
+      "token_accuracy": 0.96765,
+      "en_f1": 0.96062,
+      "indic_f1": 0.97255,
+      "macro_token_f1": 0.96658,
+      "codemix_tweet_f1": 0.92326
+    }
+  },
+  "dev_metrics_quantized": {
+    "all_21_romanized_en": {
+      "accuracy": 0.96175,
+      "macro_f1": 0.94759,
+      "weighted_f1": 0.96191
+    },
+    "core_12": {
+      "accuracy": 0.9618,
+      "macro_f1": 0.96497,
+      "weighted_f1": 0.96535
+    },
+    "ece": 0.0096,
+    "native": {
+      "Devanagari": {
+        "accuracy": 0.97454,
+        "macro_f1": 0.97559,
+        "weighted_f1": 0.97456
+      },
+      "Bengali": {
+        "accuracy": 0.99699,
+        "macro_f1": 0.99499,
+        "weighted_f1": 0.99698
+      },
+      "Arabic": {
+        "accuracy": 0.99568,
+        "macro_f1": 0.99569,
+        "weighted_f1": 0.99568
+      }
+    }
+  },
+  "raw_bundle_bytes": 14733156,
+  "compressed_bundle_bytes": 10008720,
+  "raw_size_mib": 14.051,
+  "raw_size_mb": 14.733,
+  "compressed_size_mib": 9.545,
+  "compressed_size_mb": 10.009
+}

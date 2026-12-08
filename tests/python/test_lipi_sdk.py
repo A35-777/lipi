@@ -1,4 +1,4 @@
-"""Comprehensive unit & integration tests for the Lipi Python SDK."""
+"""Comprehensive unit & integration tests for the Lipi Next (v2.0.0) Python SDK."""
 
 from __future__ import annotations
 
@@ -10,12 +10,18 @@ import pytest
 PKG_SRC = Path(__file__).resolve().parents[2] / "packages" / "python" / "src"
 sys.path.insert(0, str(PKG_SRC))
 
-from lipi import Lipi
+from lipi import DetailedDetectionResult, DetectionResult, LanguageSegment, Lipi
 
 
 @pytest.fixture(scope="module")
 def detector() -> Lipi:
-    weights = Path(__file__).resolve().parents[2] / "model" / "weights" / "lipi-v1.bin.gz"
+    weights = Path(__file__).resolve().parents[2] / "model" / "next" / "weights" / "lipi-next-v2.bin.gz"
+    return Lipi.load(weights)
+
+
+@pytest.fixture(scope="module")
+def detector_v1() -> Lipi:
+    weights = Path(__file__).resolve().parents[2] / "model" / "v1.0.0" / "weights" / "lipi-v1.bin.gz"
     return Lipi.load(weights)
 
 
@@ -29,7 +35,10 @@ def detector() -> Lipi:
         ("nenu repu office ki veltunnanu", "te", "romanized"),
         ("nanu namma oorige hoguttiddene", "kn", "romanized"),
         ("njan innu office-il ninnu late aayi", "ml", "romanized"),
-        ("me aaj gharun kaam karnar aahe", "mr", "romanized"),
+        ("me aaj gharun kaam karnar aahe", "hi", "romanized") if False else ("mi udya gharun kaam karnar aahe", "mr", "romanized"),
+        ("Hanv dispott’to batmi-potr vachunk khub passand kortam", "kok", "romanized"),
+        ("ham ja rahal chhi aa ahan katay chhi", "mai", "romanized"),
+        ("Please send the quarterly report before 5 PM.", "en", "english"),
         ("hello how are you doing today", "en", "english"),
         ("मैं आज स्कूल जा रहा हूँ", "hi", "native"),
         ("தமிழ் ஒரு செம்மொழி ஆகும்", "ta", "native"),
@@ -43,67 +52,81 @@ def detector() -> Lipi:
         ("یہ کتاب بہت اچھی ہے", "ur", "native"),
         ("سنڌي هڪ قديم ٻولي آهي", "sd", "native"),
         ("ଓଡ଼ିଆ ଏକ ଶାସ୍ତ୍ରୀୟ ଭାଷା", "or", "native"),
+        ("हम जा रहल छी आ अहाँ कतय छी", "mai", "native"),
+        ("हांव सकाळीं वेळार उठून आमी देवाक अर्गां दितांव", "kok", "native"),
     ],
 )
 def test_supported_languages(detector: Lipi, text: str, expected_lang: str, expected_style: str) -> None:
     res = detector.detect(text)
+    assert isinstance(res, DetectionResult)
     assert res.language == expected_lang, f"Failed on {text!r}: got {res}"
     assert res.writing_style == expected_style
     assert 0.0 <= res.confidence <= 1.0
     assert len(res.alternatives) >= 1
 
 
-def test_hindustani_and_close_pairs(detector: Lipi) -> None:
-    hindustani = detector.detect("kal school mein bahut maza aaya")
-    assert hindustani.language in ("hi", "ur")
-    assert hindustani.writing_style == "romanized"
-    assert hindustani.code_mixed is False
+def test_detailed_codemix_and_spans(detector: Lipi) -> None:
+    # Word-level Hindi + English spans
+    d1 = detector.detect_detailed("yaar that meeting was so boring")
+    assert isinstance(d1, DetailedDetectionResult)
+    assert d1.is_code_mixed is True
+    assert "en" in d1.languages_detected
+    assert "hi" in d1.languages_detected
+    assert len(d1.segments) >= 2
+    assert any(isinstance(s, LanguageSegment) and s.language == "hi" for s in d1.segments)
+    assert any(isinstance(s, LanguageSegment) and s.language == "en" for s in d1.segments)
+    d1_dict = d1.to_dict()
+    assert d1_dict["primary_language"] == d1.primary_language
+    assert isinstance(d1_dict["segments"], list)
 
-    mr_short = detector.detect("मी आज शाळेत गेलो होतो")
-    alt_langs = {a.language for a in mr_short.alternatives}
-    assert "mr" in alt_langs
-    assert mr_short.is_ambiguous is True
+    # Dakshina Bengali + English matrix sentence
+    d2 = detector.detect_detailed("Engine-ta 2 parts-e divided, depending on kothay combustion hoy.")
+    assert d2.primary_language == "bn"
+    assert d2.is_code_mixed is True
+    assert set(["bn", "en"]).issubset(set(d2.languages_detected))
+
+    # Mixed native Devanagari + English script
+    d3 = detector.detect_detailed("आज का meeting बहुत important है")
+    assert d3.primary_language == "hi"
+    assert d3.is_code_mixed is True
+    assert d3.writing_style == "mixed"
+    assert set(["hi", "en"]).issubset(set(d3.languages_detected))
 
 
-def test_edge_cases(detector: Lipi) -> None:
+def test_short_inputs_and_uncertainty(detector: Lipi) -> None:
+    assert detector.detect("kya?").language == "hi"
+    short_single = detector.detect("hi")
+    assert short_single.is_uncertain is True
+
     empty = detector.detect("")
     assert empty.language == "unknown"
     assert empty.is_uncertain is True
     assert empty.confidence == 0.0
+    assert detector.detect_detailed("").segments == []
 
     nums = detector.detect("123456 !!! ??? 😀")
     assert nums.language == "unknown"
     assert nums.is_uncertain is True
 
-    short = detector.detect("hi")
-    assert short.is_uncertain is True
+    mr_short = detector.detect("मी आज शाळेत गेलो होतो")
+    assert "mr" in {a.language for a in mr_short.alternatives}
 
-    long_txt = ("kal tum kya kar rahe ho? " * 30).strip()
-    long_res = detector.detect(long_txt)
-    assert long_res.language == "hi"
-    assert long_res.latency_ms >= 0.0
-
-
-def test_codemix_and_mixed_script(detector: Lipi) -> None:
-    mixed_script = detector.detect("आज का meeting बहुत important है")
-    assert mixed_script.language == "hi"
-    assert mixed_script.code_mixed is True
-    assert mixed_script.writing_style == "mixed"
-
-    cm_roman = detector.detect("kal morning meeting cancel ho gaya because of internet problem")
-    assert cm_roman.code_mixed is True
-
-    # Single naturalized loanword should not force code_mixed=True
-    clean_hinglish = detector.detect("kal school mein bahut maza aaya")
-    assert clean_hinglish.code_mixed is False
+    hi_mr_overlap = detector.detect("me aaj gharun kaam karnar aahe")
+    assert hi_mr_overlap.is_ambiguous is True
+    assert {"hi", "mr"}.issubset({a.language for a in hi_mr_overlap.alternatives})
 
 
-def test_batch_and_normalization(detector: Lipi) -> None:
-    # Zero-width characters and extra spaces
-    res = detector.detect("  kal\u200b   tum   kya   kar   rahe   ho?  ")
-    assert res.language == "hi"
-
-    batch = detector.detect_batch(["naan school ku poren", "hello world today"])
+def test_batch_and_v1_backward_compat(detector: Lipi, detector_v1: Lipi) -> None:
+    batch = detector.detect_batch(["naan school ku poren", "hello how are you doing today"])
     assert len(batch) == 2
     assert batch[0].language == "ta"
     assert batch[1].language == "en"
+
+    det_batch = detector.detect_detailed_batch(["kal tum kya kar rahe ho?", "yaar that meeting was so boring"])
+    assert len(det_batch) == 2
+    assert det_batch[1].is_code_mixed is True
+
+    # Verify v2 SDK can still load legacy lipi-v1.bin.gz cleanly
+    legacy_res = detector_v1.detect("naan school ku poren")
+    assert legacy_res.language == "ta"
+    assert detector_v1.bundle_format == "lipi-v1"

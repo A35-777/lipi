@@ -23,6 +23,8 @@ export const LANGUAGE_NAMES: Record<string, string> = {
   doi: "Dogri",
   sat: "Santali",
   unknown: "Unknown",
+  uncertain: "Uncertain",
+  other: "Other",
 };
 
 export const UNIQUE_SCRIPT_LANG: Record<string, string> = {

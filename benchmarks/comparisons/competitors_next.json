@@ -1,0 +1,1158 @@
+{
+  "fastText_baseline_latn": {
+    "size_mib": 287.092,
+    "size_mb": 301.038,
+    "strict_ood_rom_all": {
+      "count": 3981,
+      "classes": 9,
+      "accuracy": 0.62296,
+      "macro_f1": 0.56504,
+      "avg_latency_ms": 0.1039,
+      "per_language": {
+        "bn": {
+          "precision": 0.91692,
+          "recall": 0.81495,
+          "f1": 0.86293,
+          "support": 1097
+        },
+        "en": {
+          "precision": 0.7796,
+          "recall": 0.95111,
+          "f1": 0.85686,
+          "support": 450
+        },
+        "hi": {
+          "precision": 0.53735,
+          "recall": 0.67372,
+          "f1": 0.59786,
+          "support": 331
+        },
+        "kok": {
+          "precision": 0.33647,
+          "recall": 0.715,
+          "f1": 0.4576,
+          "support": 200
+        },
+        "mr": {
+          "precision": 0.83784,
+          "recall": 0.10333,
+          "f1": 0.18398,
+          "support": 300
+        },
+        "ne": {
+          "precision": 0.95556,
+          "recall": 0.17769,
+          "f1": 0.29965,
+          "support": 242
+        },
+        "ta": {
+          "precision": 0.9697,
+          "recall": 0.192,
+          "f1": 0.32053,
+          "support": 500
+        },
+        "te": {
+          "precision": 0.78352,
+          "recall": 0.99513,
+          "f1": 0.87674,
+          "support": 411
+        },
+        "ur": {
+          "precision": 0.93833,
+          "recall": 0.47333,
+          "f1": 0.62925,
+          "support": 450
+        }
+      }
+    },
+    "strict_ood_rom_indic_only": {
+      "count": 3531,
+      "classes": 8,
+      "accuracy": 0.58114,
+      "macro_f1": 0.52985,
+      "avg_latency_ms": 0.0965,
+      "per_language": {
+        "bn": {
+          "precision": 0.91692,
+          "recall": 0.81495,
+          "f1": 0.86293,
+          "support": 1097
+        },
+        "hi": {
+          "precision": 0.54657,
+          "recall": 0.67372,
+          "f1": 0.60352,
+          "support": 331
+        },
+        "kok": {
+          "precision": 0.33886,
+          "recall": 0.715,
+          "f1": 0.45981,
+          "support": 200
+        },
+        "mr": {
+          "precision": 0.86111,
+          "recall": 0.10333,
+          "f1": 0.18452,
+          "support": 300
+        },
+        "ne": {
+          "precision": 0.95556,
+          "recall": 0.17769,
+          "f1": 0.29965,
+          "support": 242
+        },
+        "ta": {
+          "precision": 0.9697,
+          "recall": 0.192,
+          "f1": 0.32053,
+          "support": 500
+        },
+        "te": {
+          "precision": 0.78352,
+          "recall": 0.99513,
+          "f1": 0.87674,
+          "support": 411
+        },
+        "ur": {
+          "precision": 0.94667,
+          "recall": 0.47333,
+          "f1": 0.63111,
+          "support": 450
+        }
+      }
+    },
+    "short_messages_rom": {
+      "count": 1952,
+      "classes": 17,
+      "accuracy": 0.63115,
+      "macro_f1": 0.5242,
+      "avg_latency_ms": 0.0443,
+      "per_language": {
+        "as": {
+          "precision": 0.5,
+          "recall": 0.78571,
+          "f1": 0.61111,
+          "support": 28
+        },
+        "bn": {
+          "precision": 0.74011,
+          "recall": 0.6093,
+          "f1": 0.66837,
+          "support": 215
+        },
+        "en": {
+          "precision": 0.71875,
+          "recall": 0.9064,
+          "f1": 0.80174,
+          "support": 203
+        },
+        "gu": {
+          "precision": 0.5283,
+          "recall": 0.63636,
+          "f1": 0.57732,
+          "support": 44
+        },
+        "hi": {
+          "precision": 0.7709,
+          "recall": 0.64341,
+          "f1": 0.70141,
+          "support": 387
+        },
+        "kn": {
+          "precision": 0.55645,
+          "recall": 0.92,
+          "f1": 0.69347,
+          "support": 75
+        },
+        "ml": {
+          "precision": 0.92086,
+          "recall": 0.75294,
+          "f1": 0.82848,
+          "support": 170
+        },
+        "mni": {
+          "precision": 0.54545,
+          "recall": 0.85714,
+          "f1": 0.66667,
+          "support": 7
+        },
+        "mr": {
+          "precision": 0.86486,
+          "recall": 0.29091,
+          "f1": 0.43537,
+          "support": 110
+        },
+        "ne": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "or": {
+          "precision": 0.14286,
+          "recall": 0.33333,
+          "f1": 0.2,
+          "support": 3
+        },
+        "pa": {
+          "precision": 0.16981,
+          "recall": 0.54545,
+          "f1": 0.25899,
+          "support": 33
+        },
+        "sa": {
+          "precision": 0.05556,
+          "recall": 0.5,
+          "f1": 0.1,
+          "support": 2
+        },
+        "sd": {
+          "precision": 0.23148,
+          "recall": 0.48077,
+          "f1": 0.3125,
+          "support": 52
+        },
+        "ta": {
+          "precision": 0.85821,
+          "recall": 0.8156,
+          "f1": 0.83636,
+          "support": 141
+        },
+        "te": {
+          "precision": 0.8,
+          "recall": 0.70455,
+          "f1": 0.74924,
+          "support": 176
+        },
+        "ur": {
+          "precision": 0.85345,
+          "recall": 0.32459,
+          "f1": 0.47031,
+          "support": 305
+        }
+      }
+    },
+    "bhasha_clean_rom": {
+      "count": 12974,
+      "classes": 21,
+      "accuracy": 0.91398,
+      "macro_f1": 0.85913,
+      "avg_latency_ms": 0.1501,
+      "per_language": {
+        "as": {
+          "precision": 0.9527,
+          "recall": 0.91857,
+          "f1": 0.93532,
+          "support": 307
+        },
+        "bn": {
+          "precision": 0.93892,
+          "recall": 0.97737,
+          "f1": 0.95776,
+          "support": 928
+        },
+        "brx": {
+          "precision": 0.75581,
+          "recall": 1.0,
+          "f1": 0.86093,
+          "support": 65
+        },
+        "en": {
+          "precision": 0.96433,
+          "recall": 0.99266,
+          "f1": 0.97829,
+          "support": 1498
+        },
+        "gu": {
+          "precision": 0.96276,
+          "recall": 0.95748,
+          "f1": 0.96011,
+          "support": 729
+        },
+        "hi": {
+          "precision": 0.89158,
+          "recall": 0.94587,
+          "f1": 0.91793,
+          "support": 1478
+        },
+        "kn": {
+          "precision": 0.88081,
+          "recall": 0.98141,
+          "f1": 0.92839,
+          "support": 753
+        },
+        "kok": {
+          "precision": 0.15952,
+          "recall": 1.0,
+          "f1": 0.27515,
+          "support": 67
+        },
+        "ks": {
+          "precision": 0.96923,
+          "recall": 0.9403,
+          "f1": 0.95455,
+          "support": 67
+        },
+        "mai": {
+          "precision": 0.42029,
+          "recall": 0.67442,
+          "f1": 0.51786,
+          "support": 43
+        },
+        "ml": {
+          "precision": 0.98706,
+          "recall": 0.92331,
+          "f1": 0.95412,
+          "support": 991
+        },
+        "mni": {
+          "precision": 0.97143,
+          "recall": 0.94972,
+          "f1": 0.96045,
+          "support": 179
+        },
+        "mr": {
+          "precision": 0.98503,
+          "recall": 0.45694,
+          "f1": 0.62429,
+          "support": 720
+        },
+        "ne": {
+          "precision": 0.94,
+          "recall": 0.74603,
+          "f1": 0.83186,
+          "support": 63
+        },
+        "or": {
+          "precision": 0.86747,
+          "recall": 0.93506,
+          "f1": 0.9,
+          "support": 77
+        },
+        "pa": {
+          "precision": 0.93548,
+          "recall": 0.96005,
+          "f1": 0.94761,
+          "support": 876
+        },
+        "sa": {
+          "precision": 0.71429,
+          "recall": 0.97015,
+          "f1": 0.82278,
+          "support": 67
+        },
+        "sd": {
+          "precision": 0.92234,
+          "recall": 0.94159,
+          "f1": 0.93187,
+          "support": 719
+        },
+        "ta": {
+          "precision": 0.96489,
+          "recall": 0.96695,
+          "f1": 0.96592,
+          "support": 938
+        },
+        "te": {
+          "precision": 0.97264,
+          "recall": 0.92598,
+          "f1": 0.94874,
+          "support": 1459
+        },
+        "ur": {
+          "precision": 0.96521,
+          "recall": 0.78842,
+          "f1": 0.8679,
+          "support": 950
+        }
+      }
+    }
+  },
+  "IndicLID_FTR": {
+    "size_mib": 269.347,
+    "size_mb": 282.431,
+    "strict_ood_rom_all": {
+      "count": 3981,
+      "classes": 9,
+      "accuracy": 0.53956,
+      "macro_f1": 0.57938,
+      "avg_latency_ms": 0.0544,
+      "per_language": {
+        "bn": {
+          "precision": 0.91231,
+          "recall": 0.58797,
+          "f1": 0.71508,
+          "support": 1097
+        },
+        "en": {
+          "precision": 0.58269,
+          "recall": 0.83778,
+          "f1": 0.68733,
+          "support": 450
+        },
+        "hi": {
+          "precision": 0.42857,
+          "recall": 0.06344,
+          "f1": 0.11053,
+          "support": 331
+        },
+        "kok": {
+          "precision": 0.61994,
+          "recall": 0.995,
+          "f1": 0.76392,
+          "support": 200
+        },
+        "mr": {
+          "precision": 0.93013,
+          "recall": 0.71,
+          "f1": 0.80529,
+          "support": 300
+        },
+        "ne": {
+          "precision": 0.83108,
+          "recall": 0.50826,
+          "f1": 0.63077,
+          "support": 242
+        },
+        "ta": {
+          "precision": 0.90476,
+          "recall": 0.076,
+          "f1": 0.14022,
+          "support": 500
+        },
+        "te": {
+          "precision": 0.92135,
+          "recall": 0.99757,
+          "f1": 0.95794,
+          "support": 411
+        },
+        "ur": {
+          "precision": 0.7871,
+          "recall": 0.27111,
+          "f1": 0.40331,
+          "support": 450
+        }
+      }
+    },
+    "strict_ood_rom_indic_only": {
+      "count": 3531,
+      "classes": 8,
+      "accuracy": 0.50156,
+      "macro_f1": 0.56914,
+      "avg_latency_ms": 0.0457,
+      "per_language": {
+        "bn": {
+          "precision": 0.91619,
+          "recall": 0.58797,
+          "f1": 0.71627,
+          "support": 1097
+        },
+        "hi": {
+          "precision": 0.42857,
+          "recall": 0.06344,
+          "f1": 0.11053,
+          "support": 331
+        },
+        "kok": {
+          "precision": 0.65246,
+          "recall": 0.995,
+          "f1": 0.78812,
+          "support": 200
+        },
+        "mr": {
+          "precision": 0.93013,
+          "recall": 0.71,
+          "f1": 0.80529,
+          "support": 300
+        },
+        "ne": {
+          "precision": 0.83108,
+          "recall": 0.50826,
+          "f1": 0.63077,
+          "support": 242
+        },
+        "ta": {
+          "precision": 0.90476,
+          "recall": 0.076,
+          "f1": 0.14022,
+          "support": 500
+        },
+        "te": {
+          "precision": 0.92135,
+          "recall": 0.99757,
+          "f1": 0.95794,
+          "support": 411
+        },
+        "ur": {
+          "precision": 0.79221,
+          "recall": 0.27111,
+          "f1": 0.40397,
+          "support": 450
+        }
+      }
+    },
+    "short_messages_rom": {
+      "count": 1952,
+      "classes": 17,
+      "accuracy": 0.39908,
+      "macro_f1": 0.36419,
+      "avg_latency_ms": 0.0284,
+      "per_language": {
+        "as": {
+          "precision": 0.27273,
+          "recall": 0.42857,
+          "f1": 0.33333,
+          "support": 28
+        },
+        "bn": {
+          "precision": 0.63121,
+          "recall": 0.41395,
+          "f1": 0.5,
+          "support": 215
+        },
+        "en": {
+          "precision": 0.45789,
+          "recall": 0.42857,
+          "f1": 0.44275,
+          "support": 203
+        },
+        "gu": {
+          "precision": 0.19753,
+          "recall": 0.36364,
+          "f1": 0.256,
+          "support": 44
+        },
+        "hi": {
+          "precision": 0.72973,
+          "recall": 0.06977,
+          "f1": 0.12736,
+          "support": 387
+        },
+        "kn": {
+          "precision": 0.66667,
+          "recall": 0.85333,
+          "f1": 0.74854,
+          "support": 75
+        },
+        "ml": {
+          "precision": 0.68317,
+          "recall": 0.81176,
+          "f1": 0.74194,
+          "support": 170
+        },
+        "mni": {
+          "precision": 0.08333,
+          "recall": 0.85714,
+          "f1": 0.1519,
+          "support": 7
+        },
+        "mr": {
+          "precision": 0.83333,
+          "recall": 0.40909,
+          "f1": 0.54878,
+          "support": 110
+        },
+        "ne": {
+          "precision": 0.05263,
+          "recall": 1.0,
+          "f1": 0.1,
+          "support": 1
+        },
+        "or": {
+          "precision": 0.02857,
+          "recall": 0.66667,
+          "f1": 0.05479,
+          "support": 3
+        },
+        "pa": {
+          "precision": 0.09877,
+          "recall": 0.24242,
+          "f1": 0.14035,
+          "support": 33
+        },
+        "sa": {
+          "precision": 0.04255,
+          "recall": 1.0,
+          "f1": 0.08163,
+          "support": 2
+        },
+        "sd": {
+          "precision": 0.12162,
+          "recall": 0.34615,
+          "f1": 0.18,
+          "support": 52
+        },
+        "ta": {
+          "precision": 0.856,
+          "recall": 0.75887,
+          "f1": 0.80451,
+          "support": 141
+        },
+        "te": {
+          "precision": 0.85345,
+          "recall": 0.5625,
+          "f1": 0.67808,
+          "support": 176
+        },
+        "ur": {
+          "precision": 0.725,
+          "recall": 0.19016,
+          "f1": 0.3013,
+          "support": 305
+        }
+      }
+    },
+    "bhasha_clean_rom": {
+      "count": 12974,
+      "classes": 21,
+      "accuracy": 0.70564,
+      "macro_f1": 0.60963,
+      "avg_latency_ms": 0.0677,
+      "per_language": {
+        "as": {
+          "precision": 0.59009,
+          "recall": 0.85342,
+          "f1": 0.69774,
+          "support": 307
+        },
+        "bn": {
+          "precision": 0.76443,
+          "recall": 0.8847,
+          "f1": 0.82018,
+          "support": 928
+        },
+        "brx": {
+          "precision": 0.24436,
+          "recall": 1.0,
+          "f1": 0.39275,
+          "support": 65
+        },
+        "en": {
+          "precision": 0.7153,
+          "recall": 0.94593,
+          "f1": 0.8146,
+          "support": 1498
+        },
+        "gu": {
+          "precision": 0.86978,
+          "recall": 0.71468,
+          "f1": 0.78464,
+          "support": 729
+        },
+        "hi": {
+          "precision": 0.76364,
+          "recall": 0.1705,
+          "f1": 0.27876,
+          "support": 1478
+        },
+        "kn": {
+          "precision": 0.89693,
+          "recall": 0.97078,
+          "f1": 0.9324,
+          "support": 753
+        },
+        "kok": {
+          "precision": 0.23723,
+          "recall": 0.97015,
+          "f1": 0.38123,
+          "support": 67
+        },
+        "ks": {
+          "precision": 0.09784,
+          "recall": 0.8806,
+          "f1": 0.17612,
+          "support": 67
+        },
+        "mai": {
+          "precision": 0.11722,
+          "recall": 0.74419,
+          "f1": 0.20253,
+          "support": 43
+        },
+        "ml": {
+          "precision": 0.84932,
+          "recall": 0.93845,
+          "f1": 0.89166,
+          "support": 991
+        },
+        "mni": {
+          "precision": 0.66805,
+          "recall": 0.89944,
+          "f1": 0.76667,
+          "support": 179
+        },
+        "mr": {
+          "precision": 0.86082,
+          "recall": 0.79028,
+          "f1": 0.82404,
+          "support": 720
+        },
+        "ne": {
+          "precision": 0.21545,
+          "recall": 0.84127,
+          "f1": 0.34304,
+          "support": 63
+        },
+        "or": {
+          "precision": 0.37438,
+          "recall": 0.98701,
+          "f1": 0.54286,
+          "support": 77
+        },
+        "pa": {
+          "precision": 0.68445,
+          "recall": 0.33676,
+          "f1": 0.45142,
+          "support": 876
+        },
+        "sa": {
+          "precision": 0.4527,
+          "recall": 1.0,
+          "f1": 0.62326,
+          "support": 67
+        },
+        "sd": {
+          "precision": 0.67878,
+          "recall": 0.49374,
+          "f1": 0.57166,
+          "support": 719
+        },
+        "ta": {
+          "precision": 0.97116,
+          "recall": 0.89765,
+          "f1": 0.93296,
+          "support": 938
+        },
+        "te": {
+          "precision": 0.96849,
+          "recall": 0.86361,
+          "f1": 0.91304,
+          "support": 1459
+        },
+        "ur": {
+          "precision": 0.71875,
+          "recall": 0.33895,
+          "f1": 0.46066,
+          "support": 950
+        }
+      }
+    }
+  },
+  "GlotLID_v4_small": {
+    "size_mib": 33.708,
+    "size_mb": 35.345,
+    "strict_ood_rom_all": {
+      "count": 3981,
+      "classes": 9,
+      "accuracy": 0.29917,
+      "macro_f1": 0.2816,
+      "avg_latency_ms": 0.0728,
+      "per_language": {
+        "bn": {
+          "precision": 0.94872,
+          "recall": 0.20237,
+          "f1": 0.33358,
+          "support": 1097
+        },
+        "en": {
+          "precision": 0.38549,
+          "recall": 0.98,
+          "f1": 0.55332,
+          "support": 450
+        },
+        "hi": {
+          "precision": 0.23611,
+          "recall": 0.05136,
+          "f1": 0.08437,
+          "support": 331
+        },
+        "kok": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 200
+        },
+        "mr": {
+          "precision": 0.84,
+          "recall": 0.28,
+          "f1": 0.42,
+          "support": 300
+        },
+        "ne": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 242
+        },
+        "ta": {
+          "precision": 0.41667,
+          "recall": 0.02,
+          "f1": 0.03817,
+          "support": 500
+        },
+        "te": {
+          "precision": 0.92875,
+          "recall": 0.88808,
+          "f1": 0.90796,
+          "support": 411
+        },
+        "ur": {
+          "precision": 0.66667,
+          "recall": 0.11556,
+          "f1": 0.19697,
+          "support": 450
+        }
+      }
+    },
+    "strict_ood_rom_indic_only": {
+      "count": 3531,
+      "classes": 8,
+      "accuracy": 0.2124,
+      "macro_f1": 0.24763,
+      "avg_latency_ms": 0.064,
+      "per_language": {
+        "bn": {
+          "precision": 0.94872,
+          "recall": 0.20237,
+          "f1": 0.33358,
+          "support": 1097
+        },
+        "hi": {
+          "precision": 0.23611,
+          "recall": 0.05136,
+          "f1": 0.08437,
+          "support": 331
+        },
+        "kok": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 200
+        },
+        "mr": {
+          "precision": 0.84,
+          "recall": 0.28,
+          "f1": 0.42,
+          "support": 300
+        },
+        "ne": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 242
+        },
+        "ta": {
+          "precision": 0.41667,
+          "recall": 0.02,
+          "f1": 0.03817,
+          "support": 500
+        },
+        "te": {
+          "precision": 0.92875,
+          "recall": 0.88808,
+          "f1": 0.90796,
+          "support": 411
+        },
+        "ur": {
+          "precision": 0.66667,
+          "recall": 0.11556,
+          "f1": 0.19697,
+          "support": 450
+        }
+      }
+    },
+    "short_messages_rom": {
+      "count": 1952,
+      "classes": 17,
+      "accuracy": 0.42213,
+      "macro_f1": 0.49534,
+      "avg_latency_ms": 0.0537,
+      "per_language": {
+        "as": {
+          "precision": 0.66667,
+          "recall": 0.28571,
+          "f1": 0.4,
+          "support": 28
+        },
+        "bn": {
+          "precision": 0.9661,
+          "recall": 0.26512,
+          "f1": 0.41606,
+          "support": 215
+        },
+        "en": {
+          "precision": 0.49853,
+          "recall": 0.83744,
+          "f1": 0.625,
+          "support": 203
+        },
+        "gu": {
+          "precision": 0.67857,
+          "recall": 0.86364,
+          "f1": 0.76,
+          "support": 44
+        },
+        "hi": {
+          "precision": 0.67647,
+          "recall": 0.05943,
+          "f1": 0.10926,
+          "support": 387
+        },
+        "kn": {
+          "precision": 0.81818,
+          "recall": 0.84,
+          "f1": 0.82895,
+          "support": 75
+        },
+        "ml": {
+          "precision": 0.98718,
+          "recall": 0.45294,
+          "f1": 0.62097,
+          "support": 170
+        },
+        "mni": {
+          "precision": 1.0,
+          "recall": 0.28571,
+          "f1": 0.44444,
+          "support": 7
+        },
+        "mr": {
+          "precision": 0.87097,
+          "recall": 0.73636,
+          "f1": 0.79803,
+          "support": 110
+        },
+        "ne": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "or": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3
+        },
+        "pa": {
+          "precision": 0.51111,
+          "recall": 0.69697,
+          "f1": 0.58974,
+          "support": 33
+        },
+        "sa": {
+          "precision": 0.33333,
+          "recall": 0.5,
+          "f1": 0.4,
+          "support": 2
+        },
+        "sd": {
+          "precision": 0.67742,
+          "recall": 0.80769,
+          "f1": 0.73684,
+          "support": 52
+        },
+        "ta": {
+          "precision": 0.87611,
+          "recall": 0.70213,
+          "f1": 0.77953,
+          "support": 141
+        },
+        "te": {
+          "precision": 0.92562,
+          "recall": 0.63636,
+          "f1": 0.75421,
+          "support": 176
+        },
+        "ur": {
+          "precision": 0.56,
+          "recall": 0.0918,
+          "f1": 0.15775,
+          "support": 305
+        }
+      }
+    },
+    "bhasha_clean_rom": {
+      "count": 12974,
+      "classes": 21,
+      "accuracy": 0.73455,
+      "macro_f1": 0.65201,
+      "avg_latency_ms": 0.1205,
+      "per_language": {
+        "as": {
+          "precision": 0.96154,
+          "recall": 0.32573,
+          "f1": 0.48662,
+          "support": 307
+        },
+        "bn": {
+          "precision": 0.98322,
+          "recall": 0.75754,
+          "f1": 0.85575,
+          "support": 928
+        },
+        "brx": {
+          "precision": 0.94203,
+          "recall": 1.0,
+          "f1": 0.97015,
+          "support": 65
+        },
+        "en": {
+          "precision": 0.79869,
+          "recall": 0.9773,
+          "f1": 0.87902,
+          "support": 1498
+        },
+        "gu": {
+          "precision": 0.91885,
+          "recall": 0.96296,
+          "f1": 0.94039,
+          "support": 729
+        },
+        "hi": {
+          "precision": 0.85208,
+          "recall": 0.37415,
+          "f1": 0.51998,
+          "support": 1478
+        },
+        "kn": {
+          "precision": 0.91602,
+          "recall": 0.94157,
+          "f1": 0.92862,
+          "support": 753
+        },
+        "kok": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 67
+        },
+        "ks": {
+          "precision": 0.95385,
+          "recall": 0.92537,
+          "f1": 0.93939,
+          "support": 67
+        },
+        "mai": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 43
+        },
+        "ml": {
+          "precision": 0.9929,
+          "recall": 0.70535,
+          "f1": 0.82478,
+          "support": 991
+        },
+        "mni": {
+          "precision": 1.0,
+          "recall": 0.58659,
+          "f1": 0.73944,
+          "support": 179
+        },
+        "mr": {
+          "precision": 0.89804,
+          "recall": 0.89306,
+          "f1": 0.89554,
+          "support": 720
+        },
+        "ne": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 63
+        },
+        "or": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 77
+        },
+        "pa": {
+          "precision": 0.67408,
+          "recall": 0.79566,
+          "f1": 0.72984,
+          "support": 876
+        },
+        "sa": {
+          "precision": 0.81429,
+          "recall": 0.85075,
+          "f1": 0.83212,
+          "support": 67
+        },
+        "sd": {
+          "precision": 0.87186,
+          "recall": 0.91794,
+          "f1": 0.89431,
+          "support": 719
+        },
+        "ta": {
+          "precision": 0.88027,
+          "recall": 0.84648,
+          "f1": 0.86304,
+          "support": 938
+        },
+        "te": {
+          "precision": 0.915,
+          "recall": 0.75257,
+          "f1": 0.82587,
+          "support": 1459
+        },
+        "ur": {
+          "precision": 0.79507,
+          "recall": 0.44105,
+          "f1": 0.56737,
+          "support": 950
+        }
+      }
+    },
+    "strict_ood_native": {
+      "count": 1700,
+      "classes": 2,
+      "accuracy": 0.84706,
+      "macro_f1": 0.4898,
+      "avg_latency_ms": 0.0863,
+      "per_language": {
+        "kok": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 200
+        },
+        "mai": {
+          "precision": 1.0,
+          "recall": 0.96,
+          "f1": 0.97959,
+          "support": 1500
+        }
+      }
+    }
+  },
+  "IndicLID_FTN": {
+    "size_mib": 248.479,
+    "size_mb": 260.549,
+    "strict_ood_native": {
+      "count": 1700,
+      "classes": 2,
+      "accuracy": 0.99882,
+      "macro_f1": 0.99967,
+      "avg_latency_ms": 0.0454,
+      "per_language": {
+        "kok": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 200
+        },
+        "mai": {
+          "precision": 1.0,
+          "recall": 0.99867,
+          "f1": 0.99933,
+          "support": 1500
+        }
+      }
+    }
+  }
+}

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lipi-lid"
-version = "1.0.0"
-description = "Tiny, ultra-fast, privacy-first language identification for romanized and native Indian languages."
+version = "2.0.0"
+description = "Tiny, ultra-fast, privacy-first language identification and code-mixing span detection for romanized and native Indian languages."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"

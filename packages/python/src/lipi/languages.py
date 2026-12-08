@@ -31,6 +31,8 @@ LANGUAGE_NAMES: Dict[str, str] = {
     "doi": "Dogri",
     "sat": "Santali",
     "unknown": "Unknown",
+    "uncertain": "Uncertain",
+    "other": "Other",
 }
 
 UNIQUE_SCRIPT_LANG: Dict[str, str] = {

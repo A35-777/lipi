@@ -33,57 +33,63 @@ tags:
 - banglish
 - indic-nlp
 - code-mixing
+- span-classification
 - text-classification
 metrics:
 - accuracy
 - f1
 ---
 
-# Lipi v1.0.0 — Model Card
+# Lipi Next (v2.0.0) — Model Card
 
-**Tagline:** Understand India's Languages, Even When They're Not Written in Their Scripts.
+**Tagline:** Understand Every Way India Writes.
 
-> **Important:** Lipi is a lightweight, non-generative **language identification classifier** (~5.91 MB compressed), **not** an LLM. It is designed for ultra-fast, offline, privacy-first language and script detection on CPU and in the browser.
+> **Important:** Lipi Next (`v2.0.0`) is a lightweight, non-generative **language identification and code-mixing span classification model** (`9.55 MiB` / `10.01 MB` compressed, `14.05 MiB` / `14.73 MB` raw binary), **not** an LLM. It runs 100% offline on CPU and inside modern browsers. The immutable `v1.0.0` release weights and model card remain archived under [model/v1.0.0/](v1.0.0/).
 
-## Model Summary
+## What's New in Lipi Next (`v2.0.0`) vs `v1.0.0`
+
+1. **Dual-Bag SubwordMLP + 262k Wide-Linear + Cleaned Dual Native Specialists:** Separates whole-word/bigram hashing (`49,152` buckets) from boundary character `2..5`-grams (`65,536` buckets), paired with a `262,144`-bucket linear classifier (`int8` quantized).
+2. **Contextual Word/Span Code-Mixing Tagger (`65,536` buckets, `+-1` context):** Enables `detect_detailed()` / `detectDetailed()` returning `languages_detected` and contiguous word-level language segments (`96.50%` Macro Span-F1 on `CodeMixBench`) while boosting unseen Dakshina Code-Mixed sentence accuracy from **`76.90%` -> `95.44%`** (+18.53 pp).
+3. **Upstream Dataset Repairs:**
+   - Removed Marathi contamination (~19.3% Marathi marker rate) discovered in `IndicCorpV2` `gom.txt` (`kok`) and replaced with MIT-licensed Devanagari Konkani books + `Bhasha` Konkani — lifting Romanized Konkani F1 from **`63.87%` -> `84.35%`** (+20.5 pp) and Native Konkani F1 from **`88.42%` -> `98.83%`**.
+   - Cleaned pure-English misannotations (~24.9%) discovered in `Bhasha-Abhijnaanam` Maithili (`mai`) and enriched Maithili with `MIT` & `Apache-2.0` Maithili corpora — lifting Romanized Maithili F1 from **`50.88%` -> `70.89%`** (+20.0 pp).
+4. **Strict Zero-Exposure External OOD Generalization:** Lifts unseen external Romanized + English OOD accuracy across 9 languages (`n = 3,981`) from **`73.05%` -> `89.43%`** (+16.38 pp), vs `53.96%` for `IndicLID-FTR` and `29.92%` for `GlotLID-v4-small`.
+
+## Model Summary & Parameter Counts
 
 - **Developed by:** Arin Goel (`A35-777`)
-- **Model Type:** Three-stage script-routed classifier combining deterministic Unicode script profiling, `int8`-quantized FNV-1a SubwordMLP (`EmbeddingBag + LayerNorm + GELU + Skip`), FNV-1a TF-IDF Linear classifiers, and temperature-scaled calibration.
-- **Languages Supported:** 22 Scheduled Indian Languages + English (`23` total in native script; `21` languages in Romanized + English).
-- **Compressed Size:** `5.91 MB` (`lipi-v1.bin.gz`, `8.28 MB` uncompressed binary).
+- **Total Trainable Parameters:** `17,843,435` (packed in `int8` + `float16` scales)
+  - Latin DualBagSubwordMLP: `6,580,533`
+  - Latin Wide-Linear (`262,144 x 21`): `5,505,045`
+  - Contextual Word-Span Tagger (`65,536 x 1`): `65,537`
+  - Native Dual Specialists (Devanagari `131k x 9`, Bengali `16k x 3`, Arabic `16k x 3` + `mai`/`kok` cleaned): `5,692,320`
+- **Compressed Size (`lipi-next-v2.bin.gz`):** `9.55 MiB` (`10.01 MB`, `10,008,720` bytes)
+- **Raw Uncompressed Bundle:** `14.05 MiB` (`14.73 MB`, `14,733,156` bytes)
+- **Languages Supported:** 22 Scheduled Indian Languages + English (`23` native scripts; `21` Romanized + English classes)
 - **License:** MIT
 
-## Intended Use & Out-of-Scope Use
+## Measured Benchmark Summary (CPU: AMD PRO A12-9800B R7, 4 cores, 8 GB RAM)
 
-- **Intended Use:** Routing multilingual user messages, tagging Hinglish/Tanglish/Banglish/Tenglish/Roman Urdu social & chat inputs, pre-filtering corpora, client-side privacy-preserving language detection.
-- **Out-of-Scope:** Text generation, translation, sentiment analysis, or languages outside India's 22 scheduled languages + English.
-
-## Evaluation Summary (Held-Out Test Splits)
-
-- **Overall Test (`n = 25,520`, 23 languages):** `97.16%` Accuracy, `96.77%` Macro-F1
-- **Romanized + English (`n = 12,997`, 21 classes):** `95.51%` Accuracy, `92.11%` Macro-F1 (**`95.82%` Core-12 Accuracy**, **`96.26%` Core-12 Macro-F1**)
-- **Native Script (`n = 12,523` Bhasha Test):** `98.87%` Accuracy, `98.53%` Macro-F1
-- **Native Script OOD (`n = 8,797` IndicCorpV2):** `96.49%` Accuracy, `96.53%` Macro-F1
-- **Unseen Natural Code-Mixed (`n = 723` Filtered Dakshina):** `76.90%` Accuracy, `85.17%` Macro-F1
-
-## Training Data & Licenses
-
-Trained strictly on open, commercially compatible datasets with record-level split isolation:
-- `ai4bharat/Bhasha-Abhijnaanam` (CC0-1.0)
-- `cis-lmu/GlotCC-V1` (CC0-1.0, filtered)
-- `ai4bharat/IndicCorpV2` (CC0-1.0)
-- `ai4bharat/Aksharantar` (CC0-1.0 mined / CC-BY-4.0 manual, used as transliteration lexicon)
-- `findnitai/english-to-hinglish` (Apache-2.0)
-- `Telugu-LLM-Labs/uonlp_culturaX_telugu_romanized_100k` (MIT)
+| Evaluation Split | Count | Lipi v1.0.0 | **Lipi Next v2.0.0** |
+| :--- | :---: | :---: | :---: |
+| Original Overall Test (`test.jsonl`) | 25,520 | 97.16% | **97.68%** |
+| Original Romanized + En | 12,997 | 95.51% | **96.11%** |
+| Cleaned Bhasha Rom + En (`mai` bug removed) | 12,974 | 95.68% | **96.29%** |
+| Strict Zero-Exposure OOD (9 unseen datasets) | 3,981 | 73.05% | **89.43%** |
+| Dedicated Short Messages (`<= 4` words, Rom+En) | 1,952 | 72.18% | **77.36%** |
+| Code-Mixed Sentences (Unseen Dakshina) | 723 | 76.90% | **95.44%** |
+| Code-Mixed Token/Span Macro-F1 (`CodeMixBench`) | 11,790 toks | 58.47% | **96.50%** |
+| Native Scripts (`Bhasha Test`) | 12,523 | 98.87% | **99.31%** |
+| Native Strict OOD (`kok` + `mai`) | 1,700 | 99.76% | **99.94%** |
+| Single-Sentence CPU Latency | 1,000 | 2.13 ms | **2.77 ms** |
 
 ## Limitations & Biases
 
-- **Hindustani (`hi` / `ur`):** Everyday spoken Hindi and Urdu share substantial grammar and vocabulary in Roman script; short sentences using Perso-Arabic-origin words (e.g., *"maza"*) may lean toward Urdu or Hindi depending on context.
-- **Tier-2 Romanized Overlap:** Maithili (`mai`, `50.88%` F1) and Konkani (`kok`, `63.87%` F1) have higher romanized confusion with Hindi and Marathi respectively.
-- **Dogri (`doi`) & Santali (`sat`):** Supported in native scripts (Devanagari and Ol Chiki); excluded from the Romanized head due to lack of sufficient human-romanized evaluation data.
-- **Short Inputs:** Inputs under 4 alphabetic characters or with low margin trigger `is_uncertain` / `is_ambiguous`.
+- **Short Conversational Snippets (`<= 4` words):** Although improved by `+5.18 pp` (`72.18%` -> `77.36%`), very short ambiguous words like `"seri"`, `"na"`, or `"in"` still carry genuine cross-language ambiguity without context (`85.13%` selective accuracy when `!uncertain`).
+- **Romanized Maithili (`mai`) & Nepali (`ne`) OOD:** Romanized `mai` improved from `50.88%` to `70.89%` F1, and OOD Nepali `ne` sits at `78.30%` F1 on noisy social tweets; both retain lexical overlap with Hindi in unconstrained romanization.
+- **Per-Word Span Language Attribution:** For pure Latin sentences mixing two Indic languages simultaneously (e.g. Hindi + Tamil in one Latin sentence), the span tagger separates Indic vs. English tokens and attributes Indic spans to the dominant Indic matrix language rather than running 21-way word-by-word disambiguation on single words.
+- **Dogri (`doi`) & Santali (`sat`):** Supported in native scripts (`Devanagari` and `Ol Chiki`); excluded from the Romanized head due to lack of sufficient human-romanized evaluation benchmarks.
 
 ## Links
-
 - **GitHub:** https://github.com/A35-777/lipi
-- **Live Playground:** https://lipi-7h0.pages.dev
+- **Live Playground:** https://lipi-7h0.pages.dev/

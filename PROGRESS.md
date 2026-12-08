@@ -80,3 +80,24 @@
 - **Native Bhasha (`12,523` rows, 22 classes):** **0.98874 Acc** (`0.98528` Macro-F1)
 - **Native OOD IndicCorpV2 (`8,797` rows, 22 classes):** **0.96487 Acc** (`0.96530` Macro-F1)
 - **Latency & Footprint (`lipi-v1.bin.gz`):** `5.909 MB` compressed, `154.44 ms` load, `2.125 ms` avg CPU (`2.976 ms` P95), `486.8 docs/sec` batch-256.
+
+---
+
+## Lipi Next (`v2.0.0`) Upgrade Summary (2026-12-08)
+
+- **Immutable v1.0.0 Archive:** `model/v1.0.0/` and `benchmarks/v1.0.0/` preserved unchanged alongside git tag `v1.0.0`.
+- **Root-Cause Audits & Data Repairs:**
+  - `Bhasha-Abhijnaanam` `mai` (`109/438`, `24.9%` pure-English misannotations in romanized field) cleaned (`23` corrupted test rows separated into `test_bhasha_clean.jsonl`) and enriched with permissive `MIT`/`Apache-2.0` Maithili corpora.
+  - `IndicCorpV2` `gom.txt` (`19.3%` Marathi markers vs `2.6%` Konkani) excluded from training and replaced with MIT-licensed Devanagari Konkani corpus + `konkani-bench` OOD.
+- **Upgraded Zero-Leakage Splits (`data/next/`):** `train_next.jsonl` (`496,371`), `dev_next.jsonl` (`34,129`), `test_bhasha_clean.jsonl` (`25,497`), `test_strict_ood.jsonl` (`5,681`), `test_short_messages.jsonl` (`2,786`), `cm_span_train.jsonl` (`17,111`), `cm_span_dev.jsonl` (`681`), `cm_span_test.jsonl` (`1,022`), `leak_report = 0`.
+- **Exported Bundle (`model/next/weights/lipi-next-v2.bin.gz`):** `10,008,720 B` (`9.545 MiB` / `10.009 MB` compressed; `14.051 MiB` / `14.733 MB` raw), `17,843,435` trainable params (Dual-Bag SubwordMLP `6.58M`, Wide-Linear `262k` `5.51M`, Contextual Span Tagger `65.5k`, Dual Native Specialists `5.69M`).
+- **Final Benchmarks (`benchmarks/next/results.json` & `benchmarks/comparisons/v1_vs_next.json`):**
+  - `overall_test` (`25,520`): **`97.68%`** (vs v1 `97.16%`)
+  - `bhasha_clean_rom` (`12,974`): **`96.29%`** (`kok` F1 `84.35%` vs `63.87%`, `mai` F1 `70.89%` vs `50.88%`)
+  - `strict_ood_rom_all` (`3,981`): **`89.43%`** (+16.38 pp over v1 `73.05%`, vs `fastText` `62.30%`, `IndicLID-FTR` `53.96%`, `GlotLID` `29.92%`)
+  - `short_messages_rom` (`1,952` <=4w): **`77.36%`** (`85.13%` selective accuracy vs v1 `72.18%`)
+  - `codemix_dakshina` (`723`): **`95.44%`** (+18.53 pp over v1 `76.90%`)
+  - `cm_span_test` (`1,022` tweets / `11,790` tokens): **`96.50%` Macro Span-F1** (`96.61%` token acc vs heuristic `58.47%`)
+  - `native_bhasha` (`12,523`): **`99.31%`**; `strict_ood_native` (`1,700`): **`99.94%`**
+  - CPU Latency: `2.77 ms` avg (`396.7 docs/sec`)
+- **SDKs & Website:** Upgraded `lipi-lid` (`v2.0.0`) Python & JS/TS (`detect_detailed`/`detectDetailed`), verified offline wheel/tarball installs, deployed updated site to Cloudflare Pages (`https://lipi-7h0.pages.dev/`), and staged `v2.0.0` Product Hunt + community launch kit (`docs/product_hunt_launch.md`).

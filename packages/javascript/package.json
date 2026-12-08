@@ -1,7 +1,7 @@
 {
   "name": "lipi-lid",
-  "version": "1.0.0",
-  "description": "Tiny, ultra-fast, privacy-first language identification for romanized and native Indian languages (Hinglish, Tanglish, Banglish, and 22+ Indic languages).",
+  "version": "2.0.0",
+  "description": "Tiny, ultra-fast, privacy-first language identification and code-mixing span detection for romanized and native Indian languages.",
   "keywords": [
     "language-detection",
     "language-identification",
@@ -45,7 +45,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/lipi.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm run typecheck && npm test"
   },
   "engines": {
     "node": ">=18.0.0"

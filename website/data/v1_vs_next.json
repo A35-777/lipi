@@ -1,0 +1,31 @@
+{
+  "v1.0.0": {
+    "version": "1.0.0",
+    "compressed_mib": 5.909,
+    "overall_test_acc": 0.97159,
+    "romanized_plus_en_acc": 0.95507,
+    "bhasha_clean_rom_acc": 0.95676,
+    "strict_ood_rom_acc": 0.73047,
+    "short_messages_rom_acc": 0.72182,
+    "codemix_dakshina_acc": 0.76902,
+    "native_bhasha_acc": 0.98874,
+    "native_ood_indiccorp_acc": 0.96487,
+    "span_token_f1_macro": 0.58465,
+    "avg_latency_ms": 2.1254
+  },
+  "lipi_next_v2.0.0": {
+    "version": "2.0.0",
+    "compressed_mib": 9.545,
+    "overall_test_acc": 0.97684,
+    "romanized_plus_en_acc": 0.96114,
+    "bhasha_clean_rom_acc": 0.96285,
+    "strict_ood_rom_acc": 0.89425,
+    "short_messages_rom_acc": 0.77357,
+    "codemix_dakshina_acc": 0.95436,
+    "native_bhasha_acc": 0.99313,
+    "native_ood_indiccorp_acc": 0.9468,
+    "span_token_f1_macro": 0.96502,
+    "avg_latency_ms": 2.7692,
+    "throughput_docs_per_sec": 396.7
+  }
+}

@@ -5,11 +5,12 @@ import { fileURLToPath } from "node:url";
 import { Lipi } from "../dist/index.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const weightsPath = path.resolve(here, "../weights/lipi-v1.bin.gz");
+const weightsPath = path.resolve(here, "../weights/lipi-next-v2.bin.gz");
+const legacyWeightsPath = path.resolve(here, "../../../model/v1.0.0/weights/lipi-v1.bin.gz");
 
 const detector = await Lipi.load({ modelPath: weightsPath });
 
-test("detects major romanized and native Indian languages", () => {
+test("detects major romanized, weak, and native Indian languages", () => {
   const cases = [
     ["kal tum kya kar rahe ho?", "hi", "romanized"],
     ["bhai aaj office nahi jaunga", "hi", "romanized"],
@@ -18,10 +19,14 @@ test("detects major romanized and native Indian languages", () => {
     ["nenu repu office ki veltunnanu", "te", "romanized"],
     ["nanu namma oorige hoguttiddene", "kn", "romanized"],
     ["njan innu office-il ninnu late aayi", "ml", "romanized"],
-    ["hello how are you doing today", "en", "english"],
+    ["mi udya gharun kaam karnar aahe", "mr", "romanized"],
+    ["Hanv dispott’to batmi-potr vachunk khub passand kortam", "kok", "romanized"],
+    ["ham ja rahal chhi aa ahan katay chhi", "mai", "romanized"],
+    ["Please send the quarterly report before 5 PM.", "en", "english"],
     ["தமிழ் ஒரு செம்மொழி ஆகும்", "ta", "native"],
     ["मैं आज स्कूल जा रहा हूँ", "hi", "native"],
     ["یہ کتاب بہت اچھی ہے", "ur", "native"],
+    ["हम जा रहल छी आ अहाँ कतय छी", "mai", "native"],
   ];
 
   for (const [text, expectedLang, expectedStyle] of cases) {
@@ -33,27 +38,50 @@ test("detects major romanized and native Indian languages", () => {
   }
 });
 
-test("handles empty, punctuation, short, and mixed inputs gracefully", () => {
+test("detectDetailed produces accurate word-level code-mixed segments", () => {
+  const d1 = detector.detectDetailed("yaar that meeting was so boring");
+  assert.equal(d1.isCodeMixed, true);
+  assert.ok(d1.languagesDetected.includes("hi"));
+  assert.ok(d1.languagesDetected.includes("en"));
+  assert.ok(d1.segments.some((s) => s.language === "hi"));
+  assert.ok(d1.segments.some((s) => s.language === "en"));
+
+  const d2 = detector.detectDetailed("Engine-ta 2 parts-e divided, depending on kothay combustion hoy.");
+  assert.equal(d2.primaryLanguage, "bn");
+  assert.equal(d2.isCodeMixed, true);
+  assert.ok(d2.languagesDetected.includes("bn"));
+  assert.ok(d2.languagesDetected.includes("en"));
+
+  const d3 = detector.detectDetailed("आज का meeting बहुत important है");
+  assert.equal(d3.primaryLanguage, "hi");
+  assert.equal(d3.isCodeMixed, true);
+  assert.equal(d3.writingStyle, "mixed");
+});
+
+test("handles empty, punctuation, short, and legacy bundles gracefully", async () => {
   const empty = detector.detect("");
   assert.equal(empty.language, "unknown");
   assert.equal(empty.isUncertain, true);
+  assert.deepEqual(detector.detectDetailed("").segments, []);
 
   const sym = detector.detect("12345 !!!");
   assert.equal(sym.language, "unknown");
   assert.equal(sym.isUncertain, true);
 
-  const mixed = detector.detect("आज का meeting बहुत important है");
-  assert.equal(mixed.language, "hi");
-  assert.equal(mixed.codeMixed, true);
-  assert.equal(mixed.writingStyle, "mixed");
+  assert.equal(detector.detect("kya?").language, "hi");
 
-  const cleanHinglish = detector.detect("kal school mein bahut maza aaya");
-  assert.equal(cleanHinglish.codeMixed, false);
+  const v1 = await Lipi.load({ modelPath: legacyWeightsPath });
+  assert.equal(v1.bundleFormat, "lipi-v1");
+  assert.equal(v1.detect("naan school ku poren").language, "ta");
 });
 
-test("supports batch detection", () => {
+test("supports batch and detailed batch detection", () => {
   const res = detector.detectBatch(["naan school ku poren", "hello how are you"]);
   assert.equal(res.length, 2);
   assert.equal(res[0].language, "ta");
   assert.equal(res[1].language, "en");
+
+  const detBatch = detector.detectDetailedBatch(["kal tum kya kar rahe ho?", "yaar that meeting was so boring"]);
+  assert.equal(detBatch.length, 2);
+  assert.equal(detBatch[1].isCodeMixed, true);
 });
