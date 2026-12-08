@@ -1,0 +1,146 @@
+{
+  "fastText_baseline_latn": {
+    "model_size_mb": 287.09,
+    "test_romanized_all": {
+      "name": "fastText_baseline (Romanized+En)",
+      "count": 12997,
+      "accuracy": 0.91236,
+      "macro_f1": 0.85458,
+      "core12_accuracy": 0.91353,
+      "core12_macro_f1": 0.91762,
+      "short_msg_accuracy": 0.749,
+      "avg_latency_ms": 0.1512,
+      "p95_latency_ms": 0.3036
+    },
+    "test_bhasha_romanized": {
+      "name": "fastText_baseline (Bhasha Rom)",
+      "count": 8295,
+      "accuracy": 0.88993,
+      "macro_f1": 0.85022,
+      "core12_accuracy": 0.89051,
+      "core12_macro_f1": 0.90913,
+      "short_msg_accuracy": 0.69424,
+      "avg_latency_ms": 0.1409,
+      "p95_latency_ms": 0.2843
+    },
+    "test_codemix": {
+      "name": "fastText_baseline (CodeMix)",
+      "count": 723,
+      "accuracy": 0.81604,
+      "macro_f1": 0.8553,
+      "core12_accuracy": 0.81604,
+      "core12_macro_f1": 0.8553,
+      "short_msg_accuracy": 0.66667,
+      "avg_latency_ms": 0.1766,
+      "p95_latency_ms": 0.3119
+    }
+  },
+  "IndicLID_FTR": {
+    "model_size_mb": 269.35,
+    "test_romanized_all": {
+      "name": "IndicLID-FTR (Romanized+En)",
+      "count": 12997,
+      "accuracy": 0.70439,
+      "macro_f1": 0.60872,
+      "core12_accuracy": 0.69067,
+      "core12_macro_f1": 0.72492,
+      "short_msg_accuracy": 0.56905,
+      "avg_latency_ms": 0.0723,
+      "p95_latency_ms": 0.1376
+    },
+    "test_bhasha_romanized": {
+      "name": "IndicLID-FTR (Bhasha Rom)",
+      "count": 8295,
+      "accuracy": 0.7044,
+      "macro_f1": 0.62359,
+      "core12_accuracy": 0.68884,
+      "core12_macro_f1": 0.73259,
+      "short_msg_accuracy": 0.599,
+      "avg_latency_ms": 0.0913,
+      "p95_latency_ms": 0.1764
+    },
+    "test_web_romanized": {
+      "name": "IndicLID-FTR (Web/OOD Rom)",
+      "count": 3204,
+      "accuracy": 0.59145,
+      "macro_f1": 0.64867,
+      "core12_accuracy": 0.56189,
+      "core12_macro_f1": 0.6158,
+      "short_msg_accuracy": 0.52448,
+      "avg_latency_ms": 0.0854,
+      "p95_latency_ms": 0.1794
+    },
+    "test_codemix": {
+      "name": "IndicLID-FTR (CodeMix)",
+      "count": 723,
+      "accuracy": 0.55048,
+      "macro_f1": 0.67591,
+      "core12_accuracy": 0.55048,
+      "core12_macro_f1": 0.67591,
+      "short_msg_accuracy": 0.0,
+      "avg_latency_ms": 0.0751,
+      "p95_latency_ms": 0.1285
+    }
+  },
+  "IndicLID_FTN": {
+    "model_size_mb": 248.48,
+    "test_native": {
+      "name": "IndicLID-FTN (Native)",
+      "count": 12523,
+      "accuracy": 0.98411,
+      "macro_f1": 0.9813,
+      "core12_accuracy": 0.98527,
+      "core12_macro_f1": 0.99063,
+      "short_msg_accuracy": 0.93059,
+      "avg_latency_ms": 0.0694,
+      "p95_latency_ms": 0.1323
+    },
+    "test_ood_native": {
+      "name": "IndicLID-FTN (IndicCorp OOD Native)",
+      "count": 8797,
+      "accuracy": 0.9443,
+      "macro_f1": 0.93571,
+      "core12_accuracy": 0.98863,
+      "core12_macro_f1": 0.99383,
+      "short_msg_accuracy": 0.89625,
+      "avg_latency_ms": 0.0782,
+      "p95_latency_ms": 0.144
+    }
+  },
+  "GlotLID_v4_small": {
+    "model_size_mb": 33.71,
+    "test_romanized_all": {
+      "name": "GlotLID-v4-small (Romanized+En)",
+      "count": 12997,
+      "accuracy": 0.73325,
+      "macro_f1": 0.65172,
+      "core12_accuracy": 0.75928,
+      "core12_macro_f1": 0.81462,
+      "short_msg_accuracy": 0.58797,
+      "avg_latency_ms": 0.1063,
+      "p95_latency_ms": 0.2004
+    },
+    "test_native": {
+      "name": "GlotLID-v4-small (Native)",
+      "count": 12523,
+      "accuracy": 0.92119,
+      "macro_f1": 0.85389,
+      "core12_accuracy": 0.9867,
+      "core12_macro_f1": 0.99266,
+      "short_msg_accuracy": 0.9126,
+      "avg_latency_ms": 0.1319,
+      "p95_latency_ms": 0.2419
+    },
+    "test_codemix": {
+      "name": "GlotLID-v4-small (CodeMix)",
+      "count": 723,
+      "accuracy": 0.30014,
+      "macro_f1": 0.43587,
+      "core12_accuracy": 0.30014,
+      "core12_macro_f1": 0.43587,
+      "short_msg_accuracy": 0.0,
+      "avg_latency_ms": 0.1159,
+      "p95_latency_ms": 0.1931
+    }
+  }
+}

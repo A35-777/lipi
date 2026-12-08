@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lipi — Language Identification for Romanized &amp; Native Indian Languages</title>
+  <meta name="description" content="A tiny, fast, privacy-first language identification model built for Hinglish, Tanglish, Banglish, and 22+ Indian languages. Runs offline in Browser, Node.js, and Python." />
+  <link rel="canonical" href="https://lipi.pages.dev/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lipi.pages.dev/" />
+  <meta property="og:title" content="Lipi — Understand India's Languages, Even When They're Not Written in Their Scripts" />
+  <meta property="og:description" content="Tiny, fast, privacy-first language detection for romanized &amp; native Indian languages. 100% client-side offline inference." />
+  <meta property="og:image" content="https://lipi.pages.dev/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Lipi — Romanized Indian Language Detection" />
+  <meta name="twitter:description" content="Detect Hinglish, Tanglish, Banglish, Roman Urdu, and 22+ Indian languages offline in milliseconds." />
+  <meta name="twitter:image" content="https://lipi.pages.dev/assets/og-image.png" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Lipi",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cross-platform",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://lipi.pages.dev/",
+    "codeRepository": "https://github.com/A35-777/lipi",
+    "description": "Tiny, fast, privacy-first language identification model specializing in romanized and native Indian languages."
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="Lipi home">
+        <span class="brand-mark" aria-hidden="true">लि</span>
+        <span>Lipi</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#playground">Playground</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#developers">SDKs</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#languages">Languages</a>
+        <a href="#limitations">Limitations</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">Light</button>
+        <a class="btn" href="https://huggingface.co/A35-777/lipi" target="_blank" rel="noopener">Hugging Face</a>
+        <a class="btn btn-primary" href="https://github.com/A35-777/lipi" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top:none">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Open-Source MIT · Offline Browser &amp; CPU Inference · Not an LLM
+          </span>
+          <h1>Every Indian Language Has a Voice. Lipi Understands It.</h1>
+          <p class="hero-sub">
+            A tiny, fast and privacy-first language detector built for the way India actually communicates — Hinglish, Tanglish, Banglish, Roman Urdu, native scripts, and English.
+          </p>
+          <div class="hero-cta-row">
+            <div class="install-pill">
+              <code>npm i lipi-lid</code>
+              <button class="copy-btn" type="button" data-copy="npm install lipi-lid">Copy</button>
+            </div>
+            <div class="install-pill">
+              <code>pip install lipi-lid</code>
+              <button class="copy-btn" type="button" data-copy="pip install lipi-lid">Copy</button>
+            </div>
+            <a class="btn" href="#benchmarks">View Measured Benchmarks</a>
+          </div>
+        </div>
+
+        <div id="playground" class="playground-card" aria-label="Interactive language detection playground">
+          <div>
+            <div class="pg-head">
+              <label for="pg-input" style="font-weight:600;font-size:0.95rem">Live Interactive Playground</label>
+              <span id="pg-status" class="pg-status">Loading quantized weights in browser…</span>
+            </div>
+            <textarea id="pg-input" class="pg-textarea" spellcheck="false" placeholder="Type or paste Hinglish, Tanglish, native script, or English…"></textarea>
+            <div id="example-pills" class="example-pills" aria-label="Example prompts"></div>
+          </div>
+
+          <div class="pg-output" aria-live="polite">
+            <div class="result-top">
+              <div>
+                <div class="result-lang">
+                  <span id="pg-lang">—</span>
+                  <span id="pg-code" class="result-code"></span>
+                </div>
+                <div id="pg-conf-text" style="font-size:0.84rem;color:var(--text-muted);margin-top:2px">Waiting for model…</div>
+              </div>
+              <div id="pg-badges" class="badge-row"></div>
+            </div>
+
+            <div class="conf-bar-wrap" aria-hidden="true">
+              <div id="pg-conf-bar" class="conf-bar" style="width:0%"></div>
+            </div>
+
+            <div>
+              <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:8px">Ranked Alternatives</div>
+              <div id="pg-alts" class="alts-list"></div>
+            </div>
+
+            <div class="meta-foot">
+              <span id="pg-script">Script: —</span>
+              <span id="pg-latency">Browser inference: —</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks">
+      <div class="container">
+        <div class="section-head">
+          <h2>Measured Benchmarks</h2>
+          <p>
+            Every figure below is measured on strictly deduplicated, leak-free held-out test splits (`test.jsonl` + `test_codemix.jsonl`). Reproduce all numbers locally with <code>python scripts/reproduce_benchmark.py</code>.
+          </p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card">
+            <div id="kpi-rom-acc" class="kpi-val">—</div>
+            <div class="kpi-label">Core-12 Romanized + En Accuracy</div>
+          </div>
+          <div class="card">
+            <div id="kpi-rom-f1" class="kpi-val">—</div>
+            <div class="kpi-label">Core-12 Macro-F1</div>
+          </div>
+          <div class="card">
+            <div id="kpi-size" class="kpi-val">—</div>
+            <div class="kpi-label">Compressed Bundle Size (int8 + gz)</div>
+          </div>
+          <div class="card">
+            <div id="kpi-lat" class="kpi-val">—</div>
+            <div class="kpi-label">Avg Single-Sentence CPU Latency</div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:24px">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Size</th>
+                <th>Romanized + En (All)</th>
+                <th>Core-12 Romanized + En</th>
+                <th>Bhasha Romanized</th>
+                <th>Native Script</th>
+                <th>Unseen Code-Mix</th>
+                <th>Avg Latency</th>
+              </tr>
+            </thead>
+            <tbody id="comp-table-body">
+              <tr><td colspan="8" style="color:var(--text-muted)">Loading benchmark results…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Language (Romanized + English Test)</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1 Score</th>
+                <th>Test Support</th>
+              </tr>
+            </thead>
+            <tbody id="per-lang-body">
+              <tr><td colspan="5" style="color:var(--text-muted)">Loading per-language metrics…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="developers">
+      <div class="container">
+        <div class="section-head">
+          <h2>Developer SDKs</h2>
+          <p>Zero unnecessary dependencies. Identical FNV-1a subword math and calibrated confidence across Browser, Node.js, TypeScript, and Python.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="code-tabs">
+              <button class="tab-btn active" type="button" data-tab="js">JavaScript / TypeScript</button>
+              <button class="tab-btn" type="button" data-tab="py">Python</button>
+            </div>
+            <div data-tab-panel="js">
+<pre><code>import { Lipi } from "lipi-lid";
+
+const detector = await Lipi.load();
+const result = detector.detect("kal tum kya kar rahe ho?");
+
+console.log(result);
+// {
+//   language: "hi",
+//   languageName: "Hindi",
+//   writingStyle: "romanized",
+//   confidence: 0.98...,
+//   codeMixed: false,
+//   isUncertain: false,
+//   isAmbiguous: false,
+//   alternatives: [...]
+// }</code></pre>
+            </div>
+            <div data-tab-panel="py" hidden>
+<pre><code>from lipi import Lipi
+
+detector = Lipi.load()
+result = detector.detect("kal tum kya kar rahe ho?")
+
+print(result.language, result.writing_style, result.confidence)
+# hi romanized 0.98...
+
+batch = detector.detect_batch([
+    "naan school ku poren",
+    "ami aaj college jabo na",
+])</code></pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0">API Response Contract</h3>
+            <p style="color:var(--text-muted);font-size:0.92rem">Every call to <code>detect(text, topK=3)</code> returns a deterministic, calibrated payload:</p>
+            <ul style="padding-left:18px;color:var(--text-muted);font-size:0.9rem;margin:0;display:grid;gap:8px">
+              <li><code>language</code> / <code>languageName</code>: ISO 639 code (<code>hi</code>, <code>ta</code>, <code>en</code>, or <code>unknown</code>)</li>
+              <li><code>writingStyle</code>: <code>romanized</code>, <code>native</code>, <code>mixed</code>, <code>english</code>, or <code>unknown</code></li>
+              <li><code>confidence</code>: Temperature-calibrated probability in <code>[0, 1]</code></li>
+              <li><code>codeMixed</code>: Flags mixed Unicode scripts or multi-token English-Indic mixing</li>
+              <li><code>isUncertain</code> / <code>isAmbiguous</code>: Honest signal when text is too short or overlaps closely (e.g. Hindi/Urdu, Tamil/Malayalam)</li>
+              <li><code>alternatives</code>: Ranked top-K language candidates with probabilities</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <h2>Architecture &amp; Privacy</h2>
+          <p>Purpose-built for fast, deterministic CPU and client-side inference without generative LLM overhead.</p>
+        </div>
+
+        <div class="three-col">
+          <div class="card">
+            <h3 style="margin-top:0">1. Unicode Script Router</h3>
+            <p style="color:var(--text-muted);font-size:0.92rem;margin-bottom:0">
+              NFC normalization and exact codepoint profiling separate unique Indic scripts (Tamil, Telugu, Kannada, Malayalam, Gujarati, Gurmukhi, Odia, Meitei, Ol Chiki), shared scripts (Devanagari, Bengali-Assamese, Perso-Arabic), and Latin script in microseconds.
+            </p>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">2. Quantized Hybrid Core</h3>
+            <p style="color:var(--text-muted);font-size:0.92rem;margin-bottom:0">
+              Latin-script inputs run through an <code>int8</code>-quantized ensemble combining a hashed FNV-1a <strong>SubwordMLP</strong> (EmbeddingBag + LayerNorm + GELU + Skip) with a calibrated <strong>FNV-1a TF-IDF Linear</strong> classifier.
+            </p>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">3. 100% On-Device Privacy</h3>
+            <p style="color:var(--text-muted);font-size:0.92rem;margin-bottom:0">
+              No text ever leaves your browser or server. After loading the single compressed <code>lipi-v1.bin.gz</code> bundle, all normalization, hashing, and inference run entirely offline in memory.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="languages">
+      <div class="container">
+        <div class="section-head">
+          <h2>Supported Languages</h2>
+          <p>22 Scheduled Indian Languages + English across Romanized and native scripts.</p>
+        </div>
+        <div id="supported-lang-grid" class="lang-grid"></div>
+      </div>
+    </section>
+
+    <section id="limitations">
+      <div class="container">
+        <div class="section-head">
+          <h2>Honest Limitations &amp; Roadmap</h2>
+          <p>Language identification on informal romanized text has genuine linguistic ambiguity.</p>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h3 style="margin-top:0">Known Ambiguities</h3>
+            <ul style="padding-left:18px;color:var(--text-muted);font-size:0.92rem;margin:0;display:grid;gap:8px">
+              <li><strong>Hindi vs. Urdu (Hindustani):</strong> Shared everyday sentences like <em>&ldquo;kya haal hai&rdquo;</em> are grammatically valid in both languages; Lipi flags close margins with <code>isAmbiguous: true</code>.</li>
+              <li><strong>Closely related pairs:</strong> Hindi/Marathi, Hindi/Maithili, Marathi/Konkani, Bengali/Assamese, and Tamil/Malayalam share lexical roots and suffixes in short snippets.</li>
+              <li><strong>Single-word / &lt;4-char inputs:</strong> Insufficient morphological evidence triggers <code>isUncertain: true</code> instead of overconfident guesses.</li>
+              <li><strong>Dogri &amp; Santali:</strong> Supported in native scripts (Devanagari &amp; Ol Chiki); reliable romanized evaluation benchmarks for these two remain limited.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0">Roadmap &amp; Contributing</h3>
+            <ul style="padding-left:18px;color:var(--text-muted);font-size:0.92rem;margin:0;display:grid;gap:8px">
+              <li><strong>v1.1:</strong> Token-level code-mixed span tagging for Hinglish/Tanglish/Banglish.</li>
+              <li><strong>v1.2:</strong> Expanded conversational datasets for Tier-2 romanized languages (Maithili, Konkani, Nepali, Bodo).</li>
+              <li><strong>Open Source:</strong> MIT-licensed code &amp; weights trained strictly on CC0 / MIT / Apache-2.0 / CC-BY-4.0 datasets. Contributions welcome on <a href="https://github.com/A35-777/lipi" style="color:var(--accent);text-decoration:underline">GitHub</a>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Lipi</strong> v1.0.0 · Built by Arin Goel · MIT License</div>
+      <div class="footer-links">
+        <a href="https://github.com/A35-777/lipi" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://huggingface.co/A35-777/lipi" target="_blank" rel="noopener">Hugging Face</a>
+        <a href="https://www.npmjs.com/package/lipi-lid" target="_blank" rel="noopener">npm</a>
+        <a href="https://pypi.org/project/lipi-lid/" target="_blank" rel="noopener">PyPI</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

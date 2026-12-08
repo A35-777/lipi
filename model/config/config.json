@@ -1,0 +1,77 @@
+{
+  "name": "Lipi",
+  "version": "1.0.0",
+  "architecture": "Script-Routed Two-Stage Portable Hybrid (Quantized int8 FNV-1a SubwordMLP + FNV-1a Linear + Native Script Specialists)",
+  "latin_classes": [
+    "as",
+    "bn",
+    "brx",
+    "en",
+    "gu",
+    "hi",
+    "kn",
+    "kok",
+    "ks",
+    "mai",
+    "ml",
+    "mni",
+    "mr",
+    "ne",
+    "or",
+    "pa",
+    "sa",
+    "sd",
+    "ta",
+    "te",
+    "ur"
+  ],
+  "native_specialists": {
+    "Devanagari": {
+      "buckets": 65536,
+      "labels": [
+        "brx",
+        "doi",
+        "hi",
+        "kok",
+        "ks",
+        "mai",
+        "mr",
+        "ne",
+        "sa"
+      ],
+      "temp": 1.2
+    },
+    "Bengali": {
+      "buckets": 16384,
+      "labels": [
+        "as",
+        "bn",
+        "mni"
+      ],
+      "temp": 0.95
+    },
+    "Arabic": {
+      "buckets": 16384,
+      "labels": [
+        "ks",
+        "sd",
+        "ur"
+      ],
+      "temp": 1.35
+    }
+  },
+  "dev_metrics_quantized": {
+    "all_21_romanized_en": {
+      "accuracy": 0.95625,
+      "macro_f1": 0.92527,
+      "weighted_f1": 0.9565
+    },
+    "core_12": {
+      "accuracy": 0.9586,
+      "macro_f1": 0.96223,
+      "weighted_f1": 0.96296
+    }
+  },
+  "raw_bundle_bytes": 8279080,
+  "compressed_bundle_bytes": 6196226
+}

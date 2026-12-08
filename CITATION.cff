@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Lipi in your research or software, please cite it using these metadata."
+title: "Lipi: Lightweight, Privacy-First Language Identification for Romanized and Native Indian Languages"
+version: 1.0.0
+date-released: 2026-12-07
+url: "https://github.com/A35-777/lipi"
+repository-code: "https://github.com/A35-777/lipi"
+license: MIT
+authors:
+  - family-names: Goel
+    given-names: Arin
+    alias: A35-777
+keywords:
+  - language-identification
+  - romanized-indian-languages
+  - hinglish
+  - tanglish
+  - indic-nlp
+  - code-mixing

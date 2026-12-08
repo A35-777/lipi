@@ -1,0 +1,57 @@
+{
+  "name": "lipi-lid",
+  "version": "1.0.0",
+  "description": "Tiny, ultra-fast, privacy-first language identification for romanized and native Indian languages (Hinglish, Tanglish, Banglish, and 22+ Indic languages).",
+  "keywords": [
+    "language-detection",
+    "language-identification",
+    "hinglish",
+    "tanglish",
+    "banglish",
+    "indic",
+    "indian-languages",
+    "romanized",
+    "nlp",
+    "offline"
+  ],
+  "license": "MIT",
+  "author": "Arin Goel <toaringoel@gmail.com>",
+  "homepage": "https://lipi.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/A35-777/lipi.git",
+    "directory": "packages/javascript"
+  },
+  "bugs": {
+    "url": "https://github.com/A35-777/lipi/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "weights",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/lipi.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.0"
+  }
+}
