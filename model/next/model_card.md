@@ -92,4 +92,7 @@ metrics:
 
 ## Links
 - **GitHub:** https://github.com/A35-777/lipi
+- **Hugging Face:** https://huggingface.co/A35-777/Lipi_AI
+- **PyPI (`lipi-lid`):** https://pypi.org/project/lipi-lid/
+- **npm (`lipi-lid`):** https://www.npmjs.com/package/lipi-lid
 - **Live Playground:** https://lipi-7h0.pages.dev/

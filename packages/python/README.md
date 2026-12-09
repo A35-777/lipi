@@ -44,9 +44,11 @@ results = detector.detect_batch([
 
 ## Documentation & Benchmarks
 
+- PyPI Package: https://pypi.org/project/lipi-lid/
+- Hugging Face Model (`A35-777/Lipi_AI`): https://huggingface.co/A35-777/Lipi_AI
 - Repository & Model Card: https://github.com/A35-777/lipi
 - Live Browser Playground: https://lipi-7h0.pages.dev/
-- Migration from `v1.0.0`: https://github.com/A35-777/lipi/blob/main/docs/migration.md
+- Migration from `v1.0.0`: https://github.com/A35-777/lipi/blob/lipi-next/docs/migration.md
 
 ## License
 

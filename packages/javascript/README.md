@@ -54,9 +54,11 @@ const results = detector.detectBatch([
 
 ## Links
 
+- npm Package: https://www.npmjs.com/package/lipi-lid
+- Hugging Face Model (`A35-777/Lipi_AI`): https://huggingface.co/A35-777/Lipi_AI
 - GitHub: https://github.com/A35-777/lipi
 - Live Playground: https://lipi-7h0.pages.dev/
-- Migration from `v1.0.0`: https://github.com/A35-777/lipi/blob/main/docs/migration.md
+- Migration from `v1.0.0`: https://github.com/A35-777/lipi/blob/lipi-next/docs/migration.md
 
 ## License
 

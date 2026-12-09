@@ -10,6 +10,9 @@
 - **Product Name:** `Lipi` (`Lipi Next v2.0.0`)
 - **Launch / Demo URL:** `https://lipi-7h0.pages.dev/`
 - **GitHub Repository:** `https://github.com/A35-777/lipi`
+- **Hugging Face Model:** `https://huggingface.co/A35-777/Lipi_AI`
+- **PyPI Package:** `https://pypi.org/project/lipi-lid/`
+- **npm Package:** `https://www.npmjs.com/package/lipi-lid`
 - **Tagline (54 / 60 chars):**
   `9.5 MiB offline language & code-mix ID for Indian text`
 - **Pricing:** Free & Open Source (`MIT`)

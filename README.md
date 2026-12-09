@@ -3,7 +3,10 @@
 **Understand Every Way India Writes.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/release-v2.0.0-indigo.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/release-v2.0.0-indigo.svg)](https://github.com/A35-777/lipi/releases/tag/v2.0.0)
+[![PyPI](https://img.shields.io/badge/PyPI-lipi--lid%20v2.0.0-3775A9.svg)](https://pypi.org/project/lipi-lid/)
+[![npm](https://img.shields.io/badge/npm-lipi--lid%20v2.0.0-CB3837.svg)](https://www.npmjs.com/package/lipi-lid)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-A35--777%2FLipi__AI-FFD21E.svg)](https://huggingface.co/A35-777/Lipi_AI)
 [![Website](https://img.shields.io/badge/Live%20Demo-lipi--7h0.pages.dev-0f766e.svg)](https://lipi-7h0.pages.dev/)
 
 **Lipi** is a tiny, privacy-first, CPU-only language identification and word-span code-mixing model built specifically for India's real-world multilingual writing — Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, Maithili, native Indic scripts, and English.
@@ -15,7 +18,10 @@
 ## Live Playground & Links
 
 - **Live Browser Demo (runs 100% client-side):** https://lipi-7h0.pages.dev/
-- **GitHub Repository:** https://github.com/A35-777/lipi
+- **GitHub Repository (`v2.0.0` Release):** https://github.com/A35-777/lipi/releases/tag/v2.0.0
+- **PyPI (`lipi-lid==2.0.0`):** https://pypi.org/project/lipi-lid/
+- **npm (`lipi-lid@2.0.0`):** https://www.npmjs.com/package/lipi-lid
+- **Hugging Face Model (`A35-777/Lipi_AI`):** https://huggingface.co/A35-777/Lipi_AI
 - **Model Weights & Model Card:** [model/next/model_card.md](model/next/model_card.md) (legacy `v1.0.0` archived under [model/v1.0.0/](model/v1.0.0/))
 - **Benchmarks & Comparisons:** [docs/benchmarks.md](docs/benchmarks.md) · [benchmarks/next/](benchmarks/next/) · [benchmarks/comparisons/](benchmarks/comparisons/)
 - **Architecture & Datasets:** [docs/architecture.md](docs/architecture.md) · [docs/datasets.md](docs/datasets.md)

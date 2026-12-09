@@ -100,4 +100,10 @@
   - `cm_span_test` (`1,022` tweets / `11,790` tokens): **`96.50%` Macro Span-F1** (`96.61%` token acc vs heuristic `58.47%`)
   - `native_bhasha` (`12,523`): **`99.31%`**; `strict_ood_native` (`1,700`): **`99.94%`**
   - CPU Latency: `2.77 ms` avg (`396.7 docs/sec`)
-- **SDKs & Website:** Upgraded `lipi-lid` (`v2.0.0`) Python & JS/TS (`detect_detailed`/`detectDetailed`), verified offline wheel/tarball installs, deployed updated site to Cloudflare Pages (`https://lipi-7h0.pages.dev/`), and staged `v2.0.0` Product Hunt + community launch kit (`docs/product_hunt_launch.md`).
+- **SDKs, Distributions & Website (Published & Verified):**
+  - **GitHub (`lipi-next` & `v2.0.0` release):** https://github.com/A35-777/lipi/releases/tag/v2.0.0 (CI green across Python `3.10–3.13` and Node `20, 22`)
+  - **Cloudflare Pages:** https://lipi-7h0.pages.dev/ (verified desktop + mobile QA)
+  - **PyPI (`lipi-lid==2.0.0`):** https://pypi.org/project/lipi-lid/ (verified clean venv install)
+  - **npm (`lipi-lid@2.0.0`):** https://www.npmjs.com/package/lipi-lid (verified clean ESM/CJS install)
+  - **Hugging Face Model:** https://huggingface.co/A35-777/Lipi_AI (public `HTTP 200`, `10,008,720 B` weights + config + metadata + model card)
+  - **Launch Kit:** `docs/product_hunt_launch.md` staged for maker confirmation.
