@@ -773,8 +773,88 @@ tr.highlight-row td {
 /* Code blocks */
 .code-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.code-panel-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.sdk-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.sdk-quick-links a {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.seg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.seg-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot-indic,
+.dot-en,
+.dot-unc {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-indic {
+  background: var(--accent);
+}
+
+.dot-en {
+  background: var(--accent-2);
+}
+
+.dot-unc {
+  background: var(--warn);
+}
+
+.raw-json-details {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.raw-json-details summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.raw-json-details pre {
+  margin-top: 8px;
+  max-height: 240px;
+  overflow: auto;
+  font-size: 0.76rem;
 }
 
 .tab-btn {

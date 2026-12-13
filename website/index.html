@@ -136,10 +136,13 @@
               <button class="pill" type="button" data-text="kal tum kya kar rahe ho?">Hinglish</button>
               <button class="pill" type="button" data-text="naan school ku poren">Tanglish</button>
               <button class="pill" type="button" data-text="ami aaj college jabo na">Banglish</button>
+              <button class="pill" type="button" data-text="nenu repu office ki veltunnanu">Tenglish</button>
+              <button class="pill" type="button" data-text="kal shaam ko milte hain">Roman Urdu</button>
               <button class="pill" type="button" data-text="Hanv dispott'to batmi-potr vachunk khub passand kortam">Romi Konkani</button>
               <button class="pill" type="button" data-text="ham ja rahal chhi aa ahan katay chhi">Roman Maithili</button>
-              <button class="pill" type="button" data-text="kya">Short: kya</button>
+              <button class="pill" type="button" data-text="தமிழ் ஒரு செம்மொழி ஆகும்">Native Tamil</button>
               <button class="pill" type="button" data-text="आज का meeting बहुत important है">Mixed Script</button>
+              <button class="pill" type="button" data-text="kya">Short: kya</button>
               <button class="pill" type="button" data-text="Please send the quarterly report before 5 PM.">English</button>
             </div>
 
@@ -168,6 +171,11 @@
                 Word / Span Segments (detectDetailed)
               </div>
               <div class="seg-wrap" id="pg-segments"></div>
+              <div class="seg-legend" aria-label="Segment legend">
+                <span><i class="dot-indic"></i> Indic (Romanized / Native)</span>
+                <span><i class="dot-en"></i> English</span>
+                <span><i class="dot-unc"></i> Uncertain / Neutral</span>
+              </div>
             </div>
 
             <div>
@@ -176,6 +184,15 @@
               </div>
               <div class="alts-list" id="pg-alts"></div>
             </div>
+
+            <details class="raw-json-details">
+              <summary>View Raw JSON Output (<code>detectDetailed</code>)</summary>
+              <div class="code-panel-bar" style="margin-top: 8px;">
+                <span>Exact browser SDK return object</span>
+                <button class="copy-btn" data-copy-target="pg-raw-json" type="button">Copy JSON</button>
+              </div>
+              <pre id="pg-raw-json">{}</pre>
+            </details>
 
             <div class="meta-foot">
               <span id="pg-latency">Latency: —</span>
@@ -330,14 +347,27 @@
           <p>Identical <code>detect()</code>, <code>detectDetailed()</code>, and batch APIs across Python (<code>NumPy</code> only) and zero-dependency TypeScript/JavaScript.</p>
         </div>
 
+        <div class="sdk-quick-links">
+          <a href="https://pypi.org/project/lipi-lid/" target="_blank" rel="noopener">PyPI (lipi-lid)</a>
+          <a href="https://www.npmjs.com/package/lipi-lid" target="_blank" rel="noopener">npm (lipi-lid)</a>
+          <a href="https://github.com/A35-777/lipi/tree/main/examples" target="_blank" rel="noopener">Framework Examples (FastAPI / Flask / Django / Express)</a>
+          <a href="./llms.txt">llms.txt (AI Docs)</a>
+        </div>
+
         <div class="code-tabs" role="tablist">
           <button class="tab-btn active" type="button" data-tab="py">Python (lipi-lid)</button>
+          <button class="tab-btn" type="button" data-tab="cli">CLI (lipi)</button>
           <button class="tab-btn" type="button" data-tab="js">JavaScript / Node.js</button>
           <button class="tab-btn" type="button" data-tab="browser">Browser ESM</button>
+          <button class="tab-btn" type="button" data-tab="integrations">FastAPI / Express</button>
         </div>
 
         <div id="tab-py" class="tab-panel">
-          <pre>pip install lipi-lid
+          <div class="code-panel-bar">
+            <span>Python &gt;= 3.9 · NumPy-only runtime</span>
+            <button class="copy-btn" data-copy-target="code-py" type="button">Copy Python</button>
+          </div>
+          <pre id="code-py">pip install lipi-lid
 
 from lipi import Lipi
 
@@ -346,9 +376,9 @@ detector = Lipi.load()
 # Standard sentence prediction
 res = detector.detect("kal tum kya kar rahe ho?")
 print(res.language, res.writing_style, res.confidence)
-# -> hi romanized 0.9999
+# -> hi romanized 0.9981
 
-# Word-span code-mixing prediction (v2.0.0)
+# Word-span code-mixing prediction
 cm = detector.detect_detailed("yaar that meeting was so boring")
 print(cm.language, cm.is_code_mixed, cm.languages_detected)
 # -> hi True ['hi', 'en']
@@ -356,8 +386,24 @@ print([(s.text, s.language) for s in cm.segments])
 # -> [('yaar', 'hi'), ('that meeting was so boring', 'en')]</pre>
         </div>
 
+        <div id="tab-cli" class="tab-panel" hidden>
+          <div class="code-panel-bar">
+            <span>Zero-dependency CLI installed with lipi-lid</span>
+            <button class="copy-btn" data-copy-target="code-cli" type="button">Copy CLI</button>
+          </div>
+          <pre id="code-cli">pip install lipi-lid
+
+lipi "naan school ku poren"
+lipi --detailed --json "आज का meeting बहुत important है"
+echo "ami aaj college jabo na" | python -m lipi --detailed</pre>
+        </div>
+
         <div id="tab-js" class="tab-panel" hidden>
-          <pre>npm install lipi-lid
+          <div class="code-panel-bar">
+            <span>Node.js &gt;= 18 (ESM &amp; CommonJS) · Zero runtime deps</span>
+            <button class="copy-btn" data-copy-target="code-js" type="button">Copy JS</button>
+          </div>
+          <pre id="code-js">npm install lipi-lid
 
 import { Lipi } from "lipi-lid";
 
@@ -365,7 +411,7 @@ const detector = await Lipi.load();
 
 const res = detector.detect("naan school ku poren");
 console.log(res.language, res.writingStyle, res.confidence);
-// -> "ta" "romanized" 0.980
+// -> "ta" "romanized" 0.9805
 
 const cm = detector.detectDetailed("yaar that meeting was so boring");
 console.log(cm.isCodeMixed, cm.languagesDetected, cm.segments);
@@ -373,7 +419,11 @@ console.log(cm.isCodeMixed, cm.languagesDetected, cm.segments);
         </div>
 
         <div id="tab-browser" class="tab-panel" hidden>
-          <pre>import { Lipi } from "./lipi.js";
+          <div class="code-panel-bar">
+            <span>100% Client-Side Browser ESM</span>
+            <button class="copy-btn" data-copy-target="code-browser" type="button">Copy Browser ESM</button>
+          </div>
+          <pre id="code-browser">import { Lipi } from "./lipi.js";
 
 const detector = await Lipi.load({
   modelPath: "/weights/lipi-next-v2.bin.gz", // 9.55 MiB (10.01 MB) gzipped
@@ -381,6 +431,32 @@ const detector = await Lipi.load({
 
 const result = detector.detectDetailed("ami aaj college jabo na");
 console.log(result.languageName, result.confidence, result.segments);</pre>
+        </div>
+
+        <div id="tab-integrations" class="tab-panel" hidden>
+          <div class="code-panel-bar">
+            <span>Minimal FastAPI (Python) &amp; Express (Node.js) endpoints</span>
+            <button class="copy-btn" data-copy-target="code-integrations" type="button">Copy Integration</button>
+          </div>
+          <pre id="code-integrations"># FastAPI (Python): pip install lipi-lid fastapi uvicorn
+from fastapi import FastAPI
+from lipi import Lipi
+
+app = FastAPI()
+detector = Lipi.load()
+
+@app.post("/detect")
+def detect(text: str):
+    return detector.detect_detailed(text).to_dict()
+
+// Express.js (Node.js): npm install lipi-lid express
+import express from "express";
+import { Lipi } from "lipi-lid";
+
+const detector = await Lipi.load();
+const api = express();
+api.use(express.json());
+api.post("/detect", (req, res) => res.json(detector.detectDetailed(req.body.text)));</pre>
         </div>
       </div>
     </section>
@@ -399,6 +475,7 @@ console.log(result.languageName, result.confidence, result.segments);</pre>
         <a href="https://github.com/A35-777/lipi/blob/main/docs/benchmarks.md" target="_blank" rel="noopener">Benchmarks</a>
         <a href="https://github.com/A35-777/lipi/blob/main/docs/architecture.md" target="_blank" rel="noopener">Architecture</a>
         <a href="https://github.com/A35-777/lipi/blob/main/docs/migration.md" target="_blank" rel="noopener">v1 → v2 Migration</a>
+        <a href="./llms.txt">llms.txt</a>
         <a href="https://github.com/A35-777/lipi/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
       </div>
     </div>

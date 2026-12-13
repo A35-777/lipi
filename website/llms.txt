@@ -1,0 +1,32 @@
+# Lipi (`lipi-lid`)
+
+> Tiny (`9.55 MiB` compressed), offline, CPU/browser language identification and word-span code-mixing library for 22 Scheduled Indian Languages and English — covering Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, Maithili, native Indic scripts, and Indic/English code-mixed sentences.
+
+- Package name (PyPI & npm): `lipi-lid` (`v2.0.1` SDKs, bundled `Lipi Next v2.0.0` `int8` weights)
+- License: MIT
+- Live Browser Playground: https://lipi-7h0.pages.dev/
+- GitHub Repository: https://github.com/A35-777/lipi
+- Full Single-File LLM Reference: https://lipi-7h0.pages.dev/llms-full.txt
+
+## Quick Install
+
+- Python (`>= 3.9`, `numpy>=1.23.0` only): `pip install lipi-lid` (includes `lipi` / `python -m lipi` CLI)
+- JavaScript / TypeScript (Node `>= 18.0.0` & Browser, `0` runtime deps): `npm install lipi-lid`
+
+## Core Documentation
+
+- [README](https://github.com/A35-777/lipi/blob/main/README.md): Overview, quickstart, install comparison, output schema, troubleshooting, and limitations
+- [API Reference](https://github.com/A35-777/lipi/blob/main/docs/api_reference.md): Complete Python, CLI, and TypeScript/JS method signatures and return types
+- [AI Integration Guide](https://github.com/A35-777/lipi/blob/main/docs/ai_integration_guide.md): End-to-end capabilities, supported languages, error handling, and scope rules
+- [Python Integration Guide](https://github.com/A35-777/lipi/blob/main/docs/python_integration.md): FastAPI, Flask, Django, batch processing, and routing patterns
+- [JavaScript Integration Guide](https://github.com/A35-777/lipi/blob/main/docs/javascript_integration.md): Node.js ESM/CJS, Express.js, Browser loading, batch, and routing patterns
+- [Use-Case Reference](https://github.com/A35-777/lipi/blob/main/docs/use_cases.md): Appropriate tasks, abstention rules (`is_uncertain`), and documented limitations
+- [Using LIPI with AI Coding Assistants](https://github.com/A35-777/lipi/blob/main/docs/using_lipi_with_ai_coding_assistants.md): Verified copy-paste prompts and API guardrails
+
+## Benchmarks & Architecture
+
+- [Benchmarks & Methodology (Author-Reported)](https://github.com/A35-777/lipi/blob/main/docs/benchmarks.md): Zero-leakage evaluation suites and dataset reproduction prerequisites
+- [Architecture](https://github.com/A35-777/lipi/blob/main/docs/architecture.md): Script router, Dual-Bag SubwordMLP, 262k Wide-Linear, Native Specialists, and Contextual Span Tagger
+- [Datasets & Licenses](https://github.com/A35-777/lipi/blob/main/docs/datasets.md): Dataset provenance and Konkani/Maithili cleanup audit
+- [Migration Guide (v1 -> v2)](https://github.com/A35-777/lipi/blob/main/docs/migration.md): Backward-compatible upgrade details
+- [Runnable Examples](https://github.com/A35-777/lipi/tree/main/examples): Tested Python, FastAPI, Flask, Django, Node.js, Express.js, and Browser scripts

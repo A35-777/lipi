@@ -80,7 +80,10 @@ const detailedBatch = detector.detectDetailedBatch([
 ## Links
 
 - npm Package: https://www.npmjs.com/package/lipi-lid
-- GitHub Repository & Examples: https://github.com/A35-777/lipi/tree/main/examples
+- API Reference: https://github.com/A35-777/lipi/blob/main/docs/api_reference.md
+- JavaScript / Express / Browser Guide: https://github.com/A35-777/lipi/blob/main/docs/javascript_integration.md
+- Runnable Examples: https://github.com/A35-777/lipi/tree/main/examples
+- AI Assistant & `llms.txt` Docs: https://lipi-7h0.pages.dev/llms.txt
 - Hugging Face Model (`A35-777/Lipi_AI`): https://huggingface.co/A35-777/Lipi_AI
 - Live Playground: https://lipi-7h0.pages.dev/
 - Benchmarks & Methodology (Author-Reported): https://github.com/A35-777/lipi/blob/main/docs/benchmarks.md

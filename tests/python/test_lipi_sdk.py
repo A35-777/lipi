@@ -166,3 +166,31 @@ def test_default_load_error_handling_and_cli(tmp_path: Path, capsys: pytest.Capt
     out = capsys.readouterr().out.strip()
     assert '"primary_language": "hi"' in out
     assert cli_main(["--weights", str(tmp_path / "missing.bin.gz"), "hello"]) == 2
+
+
+def test_detailed_batch_json_and_ai_docs_parity(detector: Lipi) -> None:
+    root = Path(__file__).resolve().parents[2]
+    assert (root / "llms.txt").read_bytes() == (root / "website" / "llms.txt").read_bytes()
+    assert (root / "llms-full.txt").read_bytes() == (root / "website" / "llms-full.txt").read_bytes()
+    for doc_name in [
+        "docs/api_reference.md",
+        "docs/ai_integration_guide.md",
+        "docs/python_integration.md",
+        "docs/javascript_integration.md",
+        "docs/use_cases.md",
+        "docs/using_lipi_with_ai_coding_assistants.md",
+    ]:
+        assert (root / doc_name).exists(), f"Missing doc: {doc_name}"
+
+    with pytest.raises(TypeError):
+        detector.detect_detailed_batch("not a list")  # type: ignore[arg-type]
+
+    batch = detector.detect_detailed_batch(
+        ["आज का meeting बहुत important है", "Please send the quarterly report before 5 PM."]
+    )
+    assert len(batch) == 2
+    payload = batch[0].to_dict()
+    assert payload["primary_language"] == "hi"
+    assert payload["writing_style"] == "mixed"
+    assert any(s["language"] == "hi" and s["writing_style"] == "native" for s in payload["segments"])
+    assert batch[1].language == "en"

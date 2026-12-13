@@ -100,6 +100,17 @@ test("loads default bundled weights and validates invalid inputs and bundles", a
     /Corrupted Lipi model bundle/
   );
   assert.throws(() => defaultDet.detect(123), TypeError);
+  assert.throws(() => defaultDet.detectDetailed(123), TypeError);
   assert.throws(() => defaultDet.detectBatch("not-an-array"), TypeError);
   assert.throws(() => defaultDet.detectDetailedBatch("not-an-array"), TypeError);
+
+  const mixedBatch = defaultDet.detectDetailedBatch([
+    "आज का meeting बहुत important है",
+    "Please send the quarterly report before 5 PM.",
+  ]);
+  const serialized = JSON.parse(JSON.stringify(mixedBatch[0]));
+  assert.equal(serialized.primaryLanguage, "hi");
+  assert.equal(serialized.writingStyle, "mixed");
+  assert.ok(serialized.segments.some((s) => s.language === "hi" && s.writingStyle === "native"));
+  assert.equal(mixedBatch[1].language, "en");
 });

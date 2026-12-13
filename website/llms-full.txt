@@ -1,0 +1,110 @@
+# Lipi (`lipi-lid`) — Complete Developer & AI Technical Reference
+
+## 1. What Lipi Is
+Lipi is an open-source (MIT) offline **language identification and word-span code-mixing classification library** for **22 Scheduled Indian Languages + English**.
+- **Model Weights:** `Lipi Next v2.0.0` (`lipi-next-v2.bin.gz`, `9.55 MiB` / `10.01 MB` compressed, `13,430,879` packed `int8` parameters).
+- **Published Packages:** `lipi-lid` (`v2.0.1`) on PyPI (`numpy>=1.23.0` only, Python `>=3.9`, includes `lipi` CLI) and npm (`0` runtime dependencies, Node.js `>=18` ESM/CJS and modern browsers).
+- **Offline Privacy-First:** Zero network requests, API keys, PyTorch, ONNX, or GPU dependencies during inference.
+
+## 2. Problems Lipi Solves
+1. **Romanized Indian Languages:** Global LID models frequently misclassify Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, or Roman Maithili as English or Southeast Asian languages.
+2. **Code-Mixed Word Spans:** Detects whether a sentence is code-mixed and tags contiguous Indic vs. English spans via `detect_detailed()` / `detectDetailed()`.
+3. **Edge & Latency Constraints:** Runs in a few milliseconds on CPU (~`2–5 ms`) and client-side inside browsers (~`9.55 MiB` total download).
+
+## 3. Supported Languages & Input Types
+- **Romanized + Native Scripts (20 Indic + English):** `hi` (Hindi), `ta` (Tamil), `bn` (Bengali), `te` (Telugu), `mr` (Marathi), `gu` (Gujarati), `kn` (Kannada), `ml` (Malayalam), `pa` (Punjabi), `ur` (Urdu), `sd` (Sindhi), `as` (Assamese), `ne` (Nepali), `or` (Odia), `sa` (Sanskrit), `mai` (Maithili), `kok` (Konkani), `ks` (Kashmiri), `brx` (Bodo), `mni` (Manipuri), `en` (English).
+- **Native-Primary Scripts:** `doi` (Dogri, Devanagari) and `sat` (Santali, Ol Chiki).
+- **Input types:** Single sentences, paragraphs, conversational short snippets (with `is_uncertain`), native Indic Unicode text, Romanized Latin text, mixed-script strings (e.g. `"आज का meeting बहुत important है"`), and Romanized English-Indic code-mixing (e.g. `"yaar that meeting was so boring"`).
+
+## 4. Installation
+```bash
+# Python (+ CLI)
+pip install lipi-lid
+
+# JavaScript / TypeScript (Node.js & Browser)
+npm install lipi-lid
+```
+
+## 5. Loading & Single-Text Inference
+
+### Python
+```python
+from lipi import Lipi
+
+detector = Lipi.load()  # Optional: Lipi.load("path/to/lipi-v1.bin.gz")
+res = detector.detect("kal school mein bahut maza aaya")
+# res.language -> "hi", res.writing_style -> "romanized", res.confidence -> ~0.9999
+
+cm = detector.detect_detailed("yaar that meeting was so boring")
+# cm.primary_language -> "hi", cm.is_code_mixed -> True, cm.languages_detected -> ["hi", "en"]
+# [(s.text, s.language, s.writing_style) for s in cm.segments]
+# -> [("yaar", "hi", "romanized"), ("that meeting was so boring", "en", "english")]
+```
+
+### Python CLI
+```bash
+lipi "naan school ku poren"
+lipi --detailed --json "आज का meeting बहुत important है"
+echo "ami aaj college jabo na" | python -m lipi --detailed
+```
+
+### JavaScript / TypeScript
+```ts
+import { Lipi } from "lipi-lid";
+
+// Node.js (ESM or CommonJS require("lipi-lid"))
+const detector = await Lipi.load();
+
+// Browser (serve weights/lipi-next-v2.bin.gz statically)
+// const detector = await Lipi.load({ modelPath: "/weights/lipi-next-v2.bin.gz" });
+
+const res = detector.detect("naan school ku poren");
+const cm = detector.detectDetailed("yaar that meeting was so boring");
+```
+
+## 6. Batch Processing
+```python
+results = detector.detect_batch(["kal school mein bahut maza aaya", "naan school ku poren"])
+detailed = detector.detect_detailed_batch(["yaar that meeting was so boring", "आज का meeting बहुत important है"])
+```
+```ts
+const results = detector.detectBatch(["kal school mein bahut maza aaya", "naan school ku poren"]);
+const detailed = detector.detectDetailedBatch(["yaar that meeting was so boring", "आज का meeting बहुत important है"]);
+```
+
+## 7. Mixed-Script Text Handling
+For mixed-script text like `"आज का meeting बहुत important है"`:
+- `detect()` returns `language: "hi"`, `writing_style: "mixed"`, `code_mixed: true`, `script: "Devanagari"`.
+- `detect_detailed()` / `detectDetailed()` tags Devanagari tokens (`"आज का"`, `"बहुत"`, `"है"`) as `"hi"` (`writing_style: "native"`) and Latin English tokens (`"meeting"`, `"important"`) as `"en"` (`writing_style: "english"`), with `languages_detected: ["hi", "en"]`.
+
+## 8. Integration Patterns & Return Fields
+- **Always reuse one `Lipi` instance** created at server/worker startup rather than reloading `9.55 MiB` weights per request.
+- **Python `DetectionResult` fields:** `language`, `language_name`, `writing_style` (`"romanized" | "native" | "mixed" | "english" | "unknown"`), `confidence`, `code_mixed`, `is_uncertain`, `is_ambiguous`, `script`, `alternatives`, `latency_ms`, `.to_dict()`.
+- **Python `DetailedDetectionResult` adds:** `primary_language`, `is_code_mixed`, `languages_detected`, `segments` (`LanguageSegment`: `.text`, `.language`, `.language_name`, `.writing_style`, `.confidence`, `.is_uncertain`).
+- **JavaScript fields use `camelCase`:** `languageName`, `writingStyle`, `codeMixed`, `isUncertain`, `isAmbiguous`, `latencyMs`, `primaryLanguage`, `isCodeMixed`, `languagesDetected`.
+
+## 9. Error Handling
+- **Python:**
+  - `FileNotFoundError`: invalid custom `model_path` passed to `Lipi.load(model_path)`.
+  - `ValueError`: directory passed as `model_path`, corrupt `.gz`, or invalid `LIPI` binary header/JSON metadata.
+  - `TypeError`: non-`str` passed to `detect()` / `detect_detailed()`, or raw `str`/`bytes`/non-sequence passed to `detect_batch()` / `detect_detailed_batch()`.
+- **JavaScript / TypeScript:**
+  - `TypeError`: non-string passed to `detect()` / `detectDetailed()`, or non-array passed to `detectBatch()` / `detectDetailedBatch()`.
+  - `Error`: browser `fetch()` failure (e.g. HTTP 404 on `{ modelPath }`), missing Node weights path, or malformed/truncated `LIPI` bundle bytes.
+  - Note: in JavaScript, always pass `{ modelPath: "..." }` (never a bare string) to `Lipi.load()`.
+
+## 10. Capabilities, Benchmarks (Author-Reported) & When NOT to Use Lipi
+- **Author-Reported Benchmarks (`Lipi Next v2.0.0`, CPU, `leak_report == 0`, not yet independently audited):**
+  - Strict Zero-Exposure External OOD (`n=3,981`, 9 datasets): `89.43%` (vs `73.05%` v1.0.0, `53.96%` IndicLID-FTR, `29.92%` GlotLID-v4-small).
+  - Unseen Dakshina Code-Mix sentences (`n=723`): `95.44%`.
+  - Unseen `CodeMixBench` word/span Macro-F1 (`11,790` tokens): `96.50%`.
+  - Native Indic (`Bhasha Test`, `n=12,523`): `99.31%`.
+- **When Appropriate:** Indian-language LID, Hinglish/Tanglish/Banglish detection, English+Indic code-mix span splitting, local LLM/chatbot/support routing, client-side browser classification.
+- **When NOT Appropriate:** Non-Indian global languages (200+ languages), generative translation/transliteration, sentiment/intent classification, simultaneous two-Indic-language Latin word-by-word disambiguation, or unguarded hard routing of 1–3 letter inputs where `is_uncertain` is `true`.
+
+## Links
+- GitHub: https://github.com/A35-777/lipi
+- Live Playground: https://lipi-7h0.pages.dev/
+- PyPI: https://pypi.org/project/lipi-lid/
+- npm: https://www.npmjs.com/package/lipi-lid
+- Hugging Face: https://huggingface.co/A35-777/Lipi_AI

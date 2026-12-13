@@ -63,9 +63,12 @@ function setupTheme() {
 }
 
 function setupCopyButtons() {
-  document.querySelectorAll("[data-copy]").forEach((btn) => {
+  document.querySelectorAll("[data-copy], [data-copy-target]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const txt = btn.getAttribute("data-copy");
+      const targetId = btn.getAttribute("data-copy-target");
+      const txt = targetId
+        ? document.getElementById(targetId)?.textContent || ""
+        : btn.getAttribute("data-copy") || "";
       if (!txt) return;
       try {
         await navigator.clipboard.writeText(txt);
@@ -175,6 +178,11 @@ function renderPrediction(res, otherRes = null, otherLabel = "") {
       `<strong>${escapeHtml(otherLabel)}:</strong> ${escapeHtml(otherRes.languageName)} (<code>${escapeHtml(otherRes.language)}</code>) · ${(otherRes.confidence * 100).toFixed(1)}% · codeMixed=${otherRes.codeMixed} · ${otherRes.latencyMs.toFixed(2)} ms`;
   } else {
     compareStrip.style.display = "none";
+  }
+
+  const rawJsonEl = document.getElementById("pg-raw-json");
+  if (rawJsonEl) {
+    rawJsonEl.textContent = JSON.stringify(res, null, 2);
   }
 }
 

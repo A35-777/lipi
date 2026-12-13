@@ -66,7 +66,10 @@ echo "naan school ku poren" | python -m lipi --json
 ## Documentation & Links
 
 - PyPI Package: https://pypi.org/project/lipi-lid/
-- GitHub Repository & Examples: https://github.com/A35-777/lipi/tree/main/examples
+- API Reference: https://github.com/A35-777/lipi/blob/main/docs/api_reference.md
+- Python Integration Guide (FastAPI, Flask, Django): https://github.com/A35-777/lipi/blob/main/docs/python_integration.md
+- Runnable Examples: https://github.com/A35-777/lipi/tree/main/examples
+- AI Assistant & `llms.txt` Docs: https://lipi-7h0.pages.dev/llms.txt
 - Hugging Face Model (`A35-777/Lipi_AI`): https://huggingface.co/A35-777/Lipi_AI
 - Live Browser Playground: https://lipi-7h0.pages.dev/
 - Benchmarks & Methodology (Author-Reported): https://github.com/A35-777/lipi/blob/main/docs/benchmarks.md

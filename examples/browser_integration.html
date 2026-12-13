@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lipi Browser Integration Example</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #111827; }
+    .card { border: 1px solid #d1d5db; border-radius: 10px; padding: 16px; background: #f9fafb; margin-top: 12px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    button { border: 1px solid #d1d5db; border-radius: 999px; background: #fff; padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
+    button:hover { border-color: #4f46e5; }
+    textarea { width: 100%; box-sizing: border-box; font-size: 1rem; padding: 10px; border-radius: 8px; border: 1px solid #d1d5db; }
+    .seg { display: inline-block; padding: 3px 8px; margin: 3px; border-radius: 6px; font-size: 0.86rem; background: #e0e7ff; }
+    .seg-en { background: #dcfce7; }
+    .seg-other { background: #e5e7eb; }
+    .error { color: #b91c1c; font-weight: 600; }
+    pre { background: #111827; color: #f9fafb; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <h1>Lipi Client-Side Browser Integration</h1>
+  <p>
+    Useful when classifying user-typed Indic, Romanized, or code-mixed text 100% locally in the browser without sending user text to a backend.
+    Serve the repo over HTTP (<code>python -m http.server</code>) and open <code>/examples/browser_integration.html</code>.
+  </p>
+
+  <div class="card">
+    <div id="status">Loading Lipi Next weights (9.55 MiB)...</div>
+    <div class="pills" id="presets">
+      <button type="button" data-text="yaar that meeting was so boring">Hinglish Code-Mix</button>
+      <button type="button" data-text="आज का meeting बहुत important है">Mixed Script (Devanagari + En)</button>
+      <button type="button" data-text="naan school ku poren">Tanglish</button>
+      <button type="button" data-text="ami aaj college jabo na">Banglish</button>
+      <button type="button" data-text="தமிழ் ஒரு செம்மொழி ஆகும்">Native Tamil</button>
+    </div>
+    <textarea id="input" rows="3">yaar that meeting was so boring</textarea>
+    <p><strong>Primary:</strong> <span id="summary">-</span></p>
+    <div id="segments"></div>
+    <pre id="raw-json">{}</pre>
+  </div>
+
+  <script type="module">
+    import { Lipi } from "../packages/javascript/dist/index.js";
+
+    const statusEl = document.getElementById("status");
+    const inputEl = document.getElementById("input");
+    const summaryEl = document.getElementById("summary");
+    const segmentsEl = document.getElementById("segments");
+    const jsonEl = document.getElementById("raw-json");
+
+    let detector = null;
+
+    function renderResult() {
+      if (!detector) return;
+      try {
+        const res = detector.detectDetailed(inputEl.value, 3);
+        summaryEl.textContent = `${res.languageName} (${res.language}) | style=${res.writingStyle} | conf=${(res.confidence * 100).toFixed(1)}% | codeMixed=${res.isCodeMixed}`;
+        segmentsEl.innerHTML = "";
+        for (const seg of res.segments) {
+          const span = document.createElement("span");
+          span.className = `seg ${seg.language === "en" ? "seg-en" : seg.language === "other" ? "seg-other" : ""}`;
+          span.textContent = `${seg.text} [${seg.language}]`;
+          segmentsEl.appendChild(span);
+        }
+        jsonEl.textContent = JSON.stringify(res, null, 2);
+      } catch (err) {
+        statusEl.className = "error";
+        statusEl.textContent = `Inference error: ${err.message}`;
+      }
+    }
+
+    document.querySelectorAll("#presets button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        inputEl.value = btn.dataset.text || "";
+        renderResult();
+      });
+    });
+    inputEl.addEventListener("input", renderResult);
+
+    try {
+      detector = await Lipi.load({ modelPath: "../model/next/weights/lipi-next-v2.bin.gz" });
+      statusEl.textContent = `Ready (${detector.bundleFormat}) · 100% offline in browser`;
+      renderResult();
+    } catch (err) {
+      statusEl.className = "error";
+      statusEl.textContent = `Load error: ${err.message}`;
+    }
+  </script>
+</body>
+</html>
