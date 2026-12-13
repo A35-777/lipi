@@ -90,7 +90,7 @@
   - `Bhasha-Abhijnaanam` `mai` (`109/438`, `24.9%` pure-English misannotations in romanized field) cleaned (`23` corrupted test rows separated into `test_bhasha_clean.jsonl`) and enriched with permissive `MIT`/`Apache-2.0` Maithili corpora.
   - `IndicCorpV2` `gom.txt` (`19.3%` Marathi markers vs `2.6%` Konkani) excluded from training and replaced with MIT-licensed Devanagari Konkani corpus + `konkani-bench` OOD.
 - **Upgraded Zero-Leakage Splits (`data/next/`):** `train_next.jsonl` (`496,371`), `dev_next.jsonl` (`34,129`), `test_bhasha_clean.jsonl` (`25,497`), `test_strict_ood.jsonl` (`5,681`), `test_short_messages.jsonl` (`2,786`), `cm_span_train.jsonl` (`17,111`), `cm_span_dev.jsonl` (`681`), `cm_span_test.jsonl` (`1,022`), `leak_report = 0`.
-- **Exported Bundle (`model/next/weights/lipi-next-v2.bin.gz`):** `10,008,720 B` (`9.545 MiB` / `10.009 MB` compressed; `14.051 MiB` / `14.733 MB` raw), `17,843,435` trainable params (Dual-Bag SubwordMLP `6.58M`, Wide-Linear `262k` `5.51M`, Contextual Span Tagger `65.5k`, Dual Native Specialists `5.69M`).
+- **Exported Bundle (`model/next/weights/lipi-next-v2.bin.gz`):** `10,008,720 B` (`9.545 MiB` / `10.009 MB` compressed; `14.051 MiB` / `14.733 MB` raw), `13,430,879` trainable params (Dual-Bag SubwordMLP `6.58M`, Wide-Linear `262k` `5.51M`, Contextual Span Tagger `65.5k`, Dual Native Specialists `1.28M`).
 - **Final Benchmarks (`benchmarks/next/results.json` & `benchmarks/comparisons/v1_vs_next.json`):**
   - `overall_test` (`25,520`): **`97.68%`** (vs v1 `97.16%`)
   - `bhasha_clean_rom` (`12,974`): **`96.29%`** (`kok` F1 `84.35%` vs `63.87%`, `mai` F1 `70.89%` vs `50.88%`)
@@ -107,3 +107,17 @@
   - **npm (`lipi-lid@2.0.0`):** https://www.npmjs.com/package/lipi-lid (verified clean ESM/CJS install)
   - **Hugging Face Model:** https://huggingface.co/A35-777/Lipi_AI (public `HTTP 200`, `10,008,720 B` weights + config + metadata + model card)
   - **Launch Kit:** `docs/product_hunt_launch.md` staged for maker confirmation.
+
+---
+
+## Lipi SDK `v2.0.1` Release Summary (2026-12-13)
+
+- **Python & JS SDKs (`lipi-lid` `2.0.1`, preserving `Lipi Next v2.0.0` weights):**
+  - Added zero-dependency Python CLI (`lipi` / `python -m lipi`), runnable `examples/`, issue templates, strict bundle/batch validation guards, and the cross-SDK mixed-script native segment tagging fix.
+  - Updated model cards, `CHANGELOG.md`, `CITATION.cff`, `docs/benchmarks.md` (`pyarrow` prerequisite + author-reported attribution), and `website/` playground UX fixes.
+- **Published & Verified:**
+  - **GitHub (`v2.0.1`):** https://github.com/A35-777/lipi/releases/tag/v2.0.1
+  - **PyPI (`lipi-lid==2.0.1`):** https://pypi.org/project/lipi-lid/2.0.1/
+  - **npm (`lipi-lid@2.0.1`):** https://www.npmjs.com/package/lipi-lid
+  - **Cloudflare Pages:** https://lipi-7h0.pages.dev/
+  - **Hugging Face Model Card:** https://huggingface.co/A35-777/Lipi_AI (`13,430,879` parameters & `v2.0.1` SDK quickstart synced)

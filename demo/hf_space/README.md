@@ -13,7 +13,7 @@ short_description: 9.55 MiB offline language & code-mix ID for Indian text
 
 # Lipi Next (v2.0.0) — Romanized, Native & Code-Mixed Indic Language Identification
 
-Live Gradio Space for **[Lipi Next](https://github.com/A35-777/lipi)** (`lipi-lid` `v2.0.0`), a `9.55 MiB` (`10.01 MB`) MIT-licensed language identification and word-span code-mixing model specializing in romanized Indian languages (Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, Maithili, and more), native Indic scripts, and English.
+Live Gradio Space for **[Lipi Next](https://github.com/A35-777/lipi)** (`lipi-lid` `v2.0.1`, `Lipi Next v2.0.0` weights), a `9.55 MiB` (`10.01 MB`) MIT-licensed language identification and word-span code-mixing model specializing in romanized Indian languages (Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, Maithili, and more), native Indic scripts, and English.
 
 - **Website:** https://lipi-7h0.pages.dev
 - **GitHub:** https://github.com/A35-777/lipi

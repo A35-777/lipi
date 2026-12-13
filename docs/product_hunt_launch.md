@@ -45,7 +45,7 @@
 | Thumbnail (`240x240`) | `docs/launch_assets/thumbnail_240x240.png` | Lipi monogram mark (`लिपि` / Lipi) |
 | Gallery 1 | `docs/launch_assets/gallery_1_hero_next.png` | Lipi Next (v2.0.0): Understand Every Way India Writes — 9.55 MiB offline & word-span code-mix ID |
 | Gallery 2 | `docs/launch_assets/gallery_2_benchmarks_next.png` | Lipi Next vs v1.0.0 vs IndicLID, GlotLID & fastText on Strict External OOD, Short Messages & Dakshina Code-Mix |
-| Gallery 3 | `docs/launch_assets/gallery_3_sdks_next.png` | Zero-dependency Python & JS/TS SDKs (`lipi-lid` v2.0.0) with `detect_detailed()` word spans |
+| Gallery 3 | `docs/launch_assets/gallery_3_sdks_next.png` | Zero-dependency Python & JS/TS SDKs (`lipi-lid` v2.0.1) with `detect_detailed()` word spans |
 | Gallery 4 | `docs/launch_assets/gallery_4_architecture_next.png` | Dual-Bag SubwordMLP + 262k Wide-Linear + 111.5 KiB Contextual Span Tagger (`2.77 ms` CPU) |
 
 ---
@@ -140,4 +140,4 @@ We just released **Lipi Next (v2.0.0)** (`MIT`), a lightweight `int8`-quantized 
 2. **Finding Hidden Upstream Data Bugs (Konkani & Maithili):** Concrete audit metrics from `IndicCorpV2` `gom.txt` (`19.3%` Marathi markers) and `Bhasha-Abhijnaanam` `mai` (`24.9%` English strings), and why blindly training on huge scraped corpora hurts low-resource classes.
 3. **Architecture of Lipi Next (`v2.0.0`):** Script router + Dual-Bag SubwordMLP + 262k Wide Linear + `111.5 KiB` contextual token span tagger (`int8` quantized inside `lipi-next-v2.bin.gz`).
 4. **Honest Benchmark Results Across 4 Suites:** Full tables comparing `Lipi Next v2.0.0` (`9.55 MiB`), `Lipi v1.0.0` (`5.91 MiB`), `IndicLID`, `GlotLID-v4-small`, and `fastText` across Strict Zero-Exposure OOD (`89.43%`), Short `<=4w` (`77.36%` / `85.13%` selective), Dakshina Code-Mix (`95.44%`), and CodeMixBench Span-F1 (`96.50%`), plus candid limitations on `<=4` word ambiguity and two-Indic-language Latin switching.
-5. **Running Offline in Browser, Node.js & Python (`lipi-lid` v2.0.0):** Minimal snippets for `detect()` and `detectDetailed()` plus link to `https://lipi-7h0.pages.dev/` and `https://github.com/A35-777/lipi`.
+5. **Running Offline in Browser, Node.js & Python (`lipi-lid` v2.0.1):** Minimal snippets for `detect()` and `detectDetailed()` plus link to `https://lipi-7h0.pages.dev/` and `https://github.com/A35-777/lipi`.

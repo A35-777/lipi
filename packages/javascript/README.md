@@ -2,7 +2,7 @@
 
 Tiny, offline, privacy-first language identification and code-mixing span detection for Romanized Indian languages (Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, Maithili), native Indic scripts (22 Scheduled Indian languages), and English.
 
-Runs **100% offline** in both **Browser** and **Node.js** (`>= 18.0.0`) with **zero external runtime dependencies** (`9.55 MiB` / `10.01 MB` compressed).
+Runs **100% offline** in both **Browser** and **Node.js** (`>= 18.0.0`) with **zero external runtime dependencies** (`lipi-lid` `2.0.1`, bundled `Lipi Next v2.0.0` weights: `9.55 MiB` / `10.01 MB` compressed).
 
 ## Installation
 
