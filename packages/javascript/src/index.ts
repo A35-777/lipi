@@ -346,12 +346,23 @@ export class Lipi {
     const buf = aligned.buffer as ArrayBuffer;
     const baseOff = aligned.byteOffset;
 
-    if (TEXT_DECODER.decode(aligned.subarray(0, 4)) !== "LIPI") {
-      throw new Error("Invalid Lipi model bundle");
+    if (aligned.byteLength < 8 || TEXT_DECODER.decode(aligned.subarray(0, 4)) !== "LIPI") {
+      throw new Error("Invalid Lipi model bundle: missing 'LIPI' header");
     }
     const dv = new DataView(buf, baseOff, aligned.byteLength);
     const headerLen = dv.getUint32(4, true);
-    const header = JSON.parse(TEXT_DECODER.decode(aligned.subarray(8, 8 + headerLen)));
+    if (headerLen === 0 || 8 + headerLen > aligned.byteLength) {
+      throw new Error("Corrupted Lipi model bundle: invalid header length");
+    }
+    let header: any;
+    try {
+      header = JSON.parse(TEXT_DECODER.decode(aligned.subarray(8, 8 + headerLen)));
+    } catch (err) {
+      throw new Error(`Corrupted Lipi model bundle header JSON: ${(err as Error).message}`);
+    }
+    if (!header?.latin || !header?.native || !header?.tensors) {
+      throw new Error("Corrupted Lipi model bundle: missing required metadata sections");
+    }
     const payloadBase = baseOff + 8 + headerLen;
     const tensors: Record<string, TensorMeta> = header.tensors;
 
@@ -777,13 +788,12 @@ export class Lipi {
       }
     }
 
-    const domNormScript = profileScripts(norm).dominantScript;
     const rawTagged: Array<[string, string, WritingStyle, number, boolean]> = [];
 
     for (let idx = 0; idx < toks.length; idx++) {
       const tk = toks[idx];
       const sc = profileScripts(tk);
-      if (sc.totalAlpha === 0 || isOtherToken(tk)) {
+      if (sc.totalAlpha === 0 || tk.startsWith("@") || tk.startsWith("http") || tk.startsWith("www.")) {
         rawTagged.push([tk, "other", "other", 1.0, false]);
         continue;
       }
@@ -794,7 +804,7 @@ export class Lipi {
           lg = UNIQUE_SCRIPT_LANG[dom];
         } else if (this.nativeModels.has(dom)) {
           const nm = this.nativeModels.get(dom)!;
-          if (domNormScript === dom && nm.labels.includes(primaryLang)) {
+          if (nm.labels.includes(primaryLang)) {
             lg = primaryLang;
           } else {
             const res = this.scoreNative(tk, dom);
@@ -1089,10 +1099,16 @@ export class Lipi {
   }
 
   detectBatch(texts: string[], topK = 3): DetectionResult[] {
+    if (!Array.isArray(texts)) {
+      throw new TypeError("detectBatch expects an array of strings");
+    }
     return texts.map((t) => this.detect(t, topK));
   }
 
   detectDetailedBatch(texts: string[], topK = 3): DetailedDetectionResult[] {
+    if (!Array.isArray(texts)) {
+      throw new TypeError("detectDetailedBatch expects an array of strings");
+    }
     return texts.map((t) => this.detectDetailed(t, topK));
   }
 }

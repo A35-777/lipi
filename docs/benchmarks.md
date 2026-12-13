@@ -1,18 +1,32 @@
 # Lipi Benchmark Methodology & Comparison (`v1.0.0` vs `Lipi Next v2.0.0`)
 
-All evaluations follow strict zero-leakage split isolation (`leak_report == 0` verified across all train/test pairs in `data/next/next_split_stats.json`) and execute on identical inputs across all competing models (`Lipi Next v2.0.0`, `Lipi v1.0.0`, `IndicLID-FTR`, `IndicLID-FTN`, `GlotLID-v4-small`, and a reproduced 287.09 MiB `fastText` supervised baseline) on CPU (AMD PRO A12-9800B R7, 4 cores, 8 GB RAM).
+> **Attribution & Verification Status:** All metrics below are **author-reported** evaluations run by the repository author (`A35-777`) on identical inputs across competing models (`Lipi Next v2.0.0`, `Lipi v1.0.0`, `IndicLID-FTR`, `IndicLID-FTN`, `GlotLID-v4-small`, and a reproduced `287.09 MiB` `fastText` supervised baseline) on CPU (`AMD PRO A12-9800B R7`, 4 cores, 8 GB RAM). No independent third-party audit has been conducted yet.
+
+All evaluations follow strict zero-leakage split isolation (`leak_report == 0` verified across all train/test pairs in `data/next/next_split_stats.json`).
 
 ## Reproducibility
 
+Raw datasets and generated splits under `data/` are excluded from git (`.gitignore`) due to corpus size. To reproduce the full benchmark suite from a fresh clone:
+
 ```bash
-# Reproduce all Lipi Next v2.0.0 + v1.0.0 benchmarks, span evaluations & comparison tables:
+# 1. Install SDK + evaluation dependencies (in a virtual environment)
+pip install -e ./packages/python
+pip install numpy scikit-learn psutil huggingface_hub httpx pyarrow matplotlib
+
+# 2. Acquire permissive datasets & build leak-free v1 + Next splits
+python training/datasets/acquire_data.py
+python training/preprocessing/clean_and_split.py
+python training/data_pipeline/acquire_next.py
+python training/data_pipeline/build_next_splits.py
+
+# 3. Reproduce all Lipi Next v2.0.0 + v1.0.0 benchmarks, span evaluations & comparison tables
 python scripts/reproduce_benchmark_next.py
 
-# Optional: also re-run fastText / IndicLID / GlotLID competitor evaluations (Python 3.12 + fasttext):
+# 4. Optional: re-run fastText / IndicLID / GlotLID competitor evaluations (Python 3.12 + fasttext)
 python training/evaluation/eval_competitors_next.py
 ```
 
-Historical immutable `v1.0.0` baselines are preserved in `benchmarks/v1.0.0/`. New benchmarks are in `benchmarks/next/` and `benchmarks/comparisons/`.
+Historical immutable `v1.0.0` baselines are preserved in `benchmarks/v1.0.0/`. New benchmarks are in `benchmarks/next/` and `benchmarks/comparisons/`. See [`docs/datasets.md`](datasets.md) for dataset licenses and provenance audits, and [`README.md#honest-limitations`](../README.md#honest-limitations) for known edge cases.
 
 ---
 
@@ -88,5 +102,5 @@ Evaluated across **9 external unseen Romanized + English datasets** (`n = 3,981`
 - **Romanized Marathi (`mr`):** `92.08%` → **`95.01%` F1** (**+2.94 pp**); Native Marathi: `95.15%` → **`98.29%` F1**.
 - **Ambiguous Pairs (Clean Bhasha Rom+En):** `hi_vs_ur` `95.02%` (`96.28%` F1), `hi_vs_mr` `95.22%` (`97.20%` F1), `mr_vs_kok` `93.77%` (`93.87%` F1), `pa_vs_sd` `95.55%` (`97.27%` F1), `bn_vs_as` `97.73%` (`97.65%` F1), `ta_vs_ml` `97.10%` (`98.11%` F1).
 
-![Lipi v1.0.0 vs Lipi Next Benchmark Comparison](comparisons/v1_vs_next_comparison.png)
-![Strict Zero-Exposure External OOD Comparison](comparisons/accuracy_vs_size.png)
+![Lipi v1.0.0 vs Lipi Next Benchmark Comparison](../benchmarks/comparisons/v1_vs_next_comparison.png)
+![Strict Zero-Exposure External OOD Comparison](../benchmarks/comparisons/accuracy_vs_size.png)

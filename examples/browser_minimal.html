@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lipi Minimal Browser Example</title>
+</head>
+<body>
+  <h1>Lipi Next v2.0.0 — Minimal Client-Side Example</h1>
+  <p>Serve this repo over HTTP (e.g. <code>npx serve .</code> or <code>python -m http.server</code>) and open <code>/examples/browser_minimal.html</code>.</p>
+  <textarea id="input" rows="3" cols="60">yaar that meeting was so boring</textarea>
+  <pre id="output">Loading model...</pre>
+
+  <script type="module">
+    import { Lipi } from "../packages/javascript/dist/index.js";
+
+    const inputEl = document.getElementById("input");
+    const outEl = document.getElementById("output");
+
+    const detector = await Lipi.load({
+      modelPath: "../model/next/weights/lipi-next-v2.bin.gz",
+    });
+
+    function run() {
+      const res = detector.detectDetailed(inputEl.value);
+      outEl.textContent = JSON.stringify(res, null, 2);
+    }
+
+    inputEl.addEventListener("input", run);
+    run();
+  </script>
+</body>
+</html>

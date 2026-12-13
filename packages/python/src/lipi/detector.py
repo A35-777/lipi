@@ -222,10 +222,19 @@ class Lipi:
     """Fast, offline, privacy-first language & code-mix detector for Indian languages."""
 
     def __init__(self, bundle_bytes: bytes) -> None:
-        if bundle_bytes[:4] != b"LIPI":
-            raise ValueError("Invalid Lipi model bundle header")
+        if not isinstance(bundle_bytes, (bytes, bytearray, memoryview)):
+            raise TypeError("Lipi bundle_bytes must be bytes-like")
+        if len(bundle_bytes) < 8 or bytes(bundle_bytes[:4]) != b"LIPI":
+            raise ValueError("Invalid Lipi model bundle header (expected 'LIPI' magic bytes)")
         header_len = struct.unpack("<I", bundle_bytes[4:8])[0]
-        header = json.loads(bundle_bytes[8 : 8 + header_len].decode("utf-8"))
+        if header_len == 0 or 8 + header_len > len(bundle_bytes):
+            raise ValueError("Corrupted Lipi model bundle: invalid header length")
+        try:
+            header = json.loads(bytes(bundle_bytes[8 : 8 + header_len]).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"Corrupted Lipi model bundle header JSON: {exc}") from exc
+        if "latin" not in header or "native" not in header or "tensors" not in header:
+            raise ValueError("Corrupted Lipi model bundle: missing required metadata sections")
         payload = memoryview(bundle_bytes)[8 + header_len :]
 
         self.header = header
@@ -313,10 +322,17 @@ class Lipi:
             path = DEFAULT_WEIGHTS_PATH
 
         if not path.exists():
-            raise FileNotFoundError(f"Lipi weights not found at: {path}")
+            raise FileNotFoundError(
+                f"Lipi weights not found at: {path}. Pass a valid .bin.gz weights path or omit model_path to load bundled weights."
+            )
+        if path.is_dir():
+            raise ValueError(f"Expected a Lipi weights file, got directory: {path}")
         raw = path.read_bytes()
         if path.suffix == ".gz" or raw[:2] == b"\x1f\x8b":
-            raw = gzip.decompress(raw)
+            try:
+                raw = gzip.decompress(raw)
+            except (gzip.BadGzipFile, EOFError, OSError) as exc:
+                raise ValueError(f"Failed to decompress Lipi weights at {path}: {exc}") from exc
         return cls(raw)
 
     def _score_latin(self, text: str) -> np.ndarray:
@@ -623,7 +639,7 @@ class Lipi:
         raw_tagged: List[Tuple[str, str, str, float, bool]] = []
         for idx, tk in enumerate(toks):
             sc = profile_scripts(tk)
-            if sc["total_alpha"] == 0 or _is_other_token(tk):
+            if sc["total_alpha"] == 0 or tk.startswith(("@", "http", "www.")):
                 raw_tagged.append((tk, "other", "other", 1.0, False))
                 continue
 
@@ -633,7 +649,7 @@ class Lipi:
                     lg = UNIQUE_SCRIPT_LANG[dom]
                 elif dom in self._native_models:
                     # Prefer native sentence identity if same script family, else single-word native score
-                    if profile_scripts(norm)["dominant_script"] == dom and primary_lang in self._native_models[dom]["labels"]:
+                    if primary_lang in self._native_models[dom]["labels"]:
                         lg = primary_lang
                     else:
                         nlbls, nprobs = self._score_native(tk, dom)

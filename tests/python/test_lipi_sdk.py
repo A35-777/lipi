@@ -91,6 +91,9 @@ def test_detailed_codemix_and_spans(detector: Lipi) -> None:
     assert d3.is_code_mixed is True
     assert d3.writing_style == "mixed"
     assert set(["hi", "en"]).issubset(set(d3.languages_detected))
+    assert any(s.language == "hi" and s.writing_style == "native" and "आज" in s.text for s in d3.segments)
+    assert any(s.language == "en" and s.text == "meeting" for s in d3.segments)
+    assert not any(s.language == "other" and "आज" in s.text for s in d3.segments)
 
 
 def test_short_inputs_and_uncertainty(detector: Lipi) -> None:
@@ -130,3 +133,36 @@ def test_batch_and_v1_backward_compat(detector: Lipi, detector_v1: Lipi) -> None
     legacy_res = detector_v1.detect("naan school ku poren")
     assert legacy_res.language == "ta"
     assert detector_v1.bundle_format == "lipi-v1"
+
+
+def test_default_load_error_handling_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from lipi.cli import main as cli_main
+
+    default_det = Lipi.load()
+    assert default_det.bundle_format == "lipi-next-v2"
+    assert default_det.detect("naan school ku poren").language == "ta"
+
+    with pytest.raises(FileNotFoundError):
+        Lipi.load(tmp_path / "missing.bin.gz")
+
+    with pytest.raises(ValueError):
+        Lipi.load(tmp_path)
+
+    bad_bundle = tmp_path / "bad.bin.gz"
+    bad_bundle.write_bytes(b"NOT_LIPI")
+    with pytest.raises(ValueError):
+        Lipi.load(bad_bundle)
+
+    with pytest.raises(ValueError):
+        Lipi(b"LIPI\x05\x00\x00\x00{bad}")
+
+    with pytest.raises(TypeError):
+        default_det.detect(123)  # type: ignore[arg-type]
+
+    with pytest.raises(TypeError):
+        default_det.detect_batch("not a list")  # type: ignore[arg-type]
+
+    assert cli_main(["--detailed", "--json", "yaar that meeting was so boring"]) == 0
+    out = capsys.readouterr().out.strip()
+    assert '"primary_language": "hi"' in out
+    assert cli_main(["--weights", str(tmp_path / "missing.bin.gz"), "hello"]) == 2

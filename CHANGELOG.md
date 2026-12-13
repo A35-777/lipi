@@ -2,9 +2,19 @@
 
 All notable changes to **Lipi** are documented in this file.
 
+## [2.0.1] - 2026-12-13
+### Added
+- **Zero-Dependency Python CLI (`lipi` / `python -m lipi`):** Added [cli.py](packages/python/src/lipi/cli.py), [__main__.py](packages/python/src/lipi/__main__.py), and the `[project.scripts]` console entry point supporting `--detailed`, `--json`, `--top-k`, `--weights`, `--version`, and `stdin` streaming.
+- **Runnable Integration Examples & Templates:** Added practical examples under `examples/` ([python_codemix_spans.py](examples/python_codemix_spans.py), [python_routing_and_batch.py](examples/python_routing_and_batch.py), [node_esm_and_batch.mjs](examples/node_esm_and_batch.mjs), [browser_minimal.html](examples/browser_minimal.html)) plus [feature_request.md](.github/ISSUE_TEMPLATE/feature_request.md) and [config.yml](.github/ISSUE_TEMPLATE/config.yml).
+
+### Fixed
+- **Mixed-Script Native Token Tagging (Python & JS/TS):** Fixed `_build_segments` and `buildSegments` so non-Latin script tokens are preserved instead of labeled `"other"`, and native tokens matching the sentence's Indic script family inherit `primary_language` when supported rather than misfiring on single-word scoring in Latin-heavy mixed-script inputs.
+- **Bundle & Batch Validation:** Added `LIPI` header/JSON/gzip/directory validation on Python and JS bundle loads and explicit `Array.isArray` type checks in `detectBatch` / `detectDetailedBatch`.
+- **Documentation, Parameter Count & Playground Fixes:** Corrected model card parameter counts (`13,430,879` total; `1,277,967` native specialists), fixed broken `docs/benchmarks.md` image links and `lipi-next` branch references, added author-reported benchmark attributions and `data/` reproduction prerequisites, and fixed literal backticks, `.meta-foot` spacing, mobile sub-navigation, hero `<pre>` wrapping, and preset active-state clearing in `website/`.
+
 ## [2.0.0] - 2026-12-08 (Lipi Next)
 ### Added
-- **Lipi Next Model (`lipi-next-v2.bin.gz`, Format `LIPI` v2):** Upgraded Dual-Bag SubwordMLP (`49,152` word/bigram buckets + `65,536` boundary char-ngram buckets, `H=192`) + `262,144`-bucket Wide-Linear classifier + cleaned Dual Native Specialists + Contextual Word/Span Code-Mixing Tagger (`65,536` buckets, `int8` quantized). Footprint: `9.55 MiB` (`10.01 MB`) compressed, `14.05 MiB` (`14.73 MB`) raw (`17,843,435` total trainable parameters).
+- **Lipi Next Model (`lipi-next-v2.bin.gz`, Format `LIPI` v2):** Upgraded Dual-Bag SubwordMLP (`49,152` word/bigram buckets + `65,536` boundary char-ngram buckets, `H=192`) + `262,144`-bucket Wide-Linear classifier + cleaned Dual Native Specialists + Contextual Word/Span Code-Mixing Tagger (`65,536` buckets, `int8` quantized). Footprint: `9.55 MiB` (`10.01 MB`) compressed, `14.05 MiB` (`14.73 MB`) raw (`13,430,879` total trainable parameters).
 - **`detect_detailed()` (Python) & `detectDetailed()` (JS/TS):** Word/span-level code-mixing analysis returning `languages_detected` / `languagesDetected` and contiguous `segments` (`[["yaar", "hi"], ["that meeting was so boring", "en"]]`), achieving `96.50%` Macro Span-F1 (`96.61%` token accuracy) on held-out `CodeMixBench`.
 - **Strict Zero-Exposure External OOD & Short-Message Benchmarks:** Added unseen evaluation benchmarks across 9 external Romanized/English sources (`3,981` samples -> `89.43%` vs `73.05%` in v1.0.0) and dedicated short messages `<= 4` words (`1,952` Rom+En samples -> `77.36%` vs `72.18%` in v1.0.0, `85.13%` selective accuracy).
 - **`prepublishOnly` & Packaging Safety:** Enforced dual ESM/CJS/TypeScript + bundled weight tests before npm publish, fixed ESM `import.meta.url` resolution precedence, and archived `v1.0.0` immutably under `model/v1.0.0/` and `benchmarks/v1.0.0/`.

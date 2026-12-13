@@ -282,11 +282,17 @@ h1 {
 }
 
 .hero-panel {
+  min-width: 0;
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   padding: 18px;
   box-shadow: var(--shadow);
+}
+
+.hero-panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .mini-code-head {
@@ -521,11 +527,46 @@ h1 {
 
 .meta-foot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 8px 16px;
   font-size: 0.76rem;
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   padding-top: 10px;
+}
+
+.mobile-subnav {
+  display: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.mobile-subnav-inner {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.mobile-subnav-inner a:hover {
+  color: var(--text);
+}
+
+p code,
+li code,
+h2 code,
+h3 code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
 }
 
 .pg-controls-row {
@@ -821,6 +862,9 @@ footer {
   }
   .nav-links {
     display: none;
+  }
+  .mobile-subnav {
+    display: block;
   }
 }
 

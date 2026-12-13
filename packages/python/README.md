@@ -1,14 +1,16 @@
 # lipi-lid (Python SDK)
 
-Tiny, ultra-fast, privacy-first language identification and code-mixing span detection for romanized Indian languages (Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, Maithili, and 22 Scheduled Indian languages + English).
+Tiny, offline, privacy-first language identification and code-mixing span detection for Romanized Indian languages (Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, Maithili), native Indic scripts (22 Scheduled Indian languages), and English.
 
-Runs **100% offline** on CPU using only NumPy (`9.55 MiB` / `10.01 MB` `int8`-quantized FNV-1a models).
+Runs **100% offline** on CPU using **NumPy only** (`9.55 MiB` / `10.01 MB` `int8`-quantized bundle).
 
 ## Installation
 
 ```bash
 pip install lipi-lid
 ```
+
+Requires Python `>= 3.9` and `numpy>=1.23.0`.
 
 ## Quick Start
 
@@ -17,22 +19,23 @@ from lipi import Lipi
 
 detector = Lipi.load()  # Loads bundled Lipi Next v2.0.0 (lipi-next-v2.bin.gz)
 
-result = detector.detect("kal tum kya kar rahe ho?")
-print(result.language, result.writing_style, result.confidence)
-print(result.to_dict())
+res = detector.detect("kal tum kya kar rahe ho?")
+print(res.language, res.writing_style, res.confidence)
+# -> hi romanized 0.9999
+print(res.to_dict())
 ```
 
 ### Detailed Code-Mixing & Word-Span Detection (`v2.0.0`)
 
 ```python
 detailed = detector.detect_detailed("yaar that meeting was so boring")
-print(detailed.language, detailed.code_mixed, detailed.languages_detected)
+print(detailed.language, detailed.is_code_mixed, detailed.languages_detected)
 # -> hi True ['hi', 'en']
 print([(seg.text, seg.language) for seg in detailed.segments])
 # -> [('yaar', 'hi'), ('that meeting was so boring', 'en')]
 ```
 
-### Batch Prediction
+### Batch Prediction & Custom Weights
 
 ```python
 results = detector.detect_batch([
@@ -40,15 +43,34 @@ results = detector.detect_batch([
     "naan school ku poren",
     "ami aaj college jabo na",
 ])
+
+# Also supports detect_detailed_batch(...) and loading legacy v1 weights:
+# detector_v1 = Lipi.load("path/to/lipi-v1.bin.gz")
 ```
 
-## Documentation & Benchmarks
+### Command-Line Interface (`lipi` / `python -m lipi`)
+
+```bash
+lipi "kal tum kya kar rahe ho?"
+lipi --detailed "yaar that meeting was so boring"
+echo "naan school ku poren" | python -m lipi --json
+```
+
+## Return Fields & Uncertainty Guards
+
+- `DetectionResult`: `language` (`str`), `language_name` (`str`), `writing_style` (`"romanized" | "native" | "mixed" | "english" | "unknown"`), `confidence` (`float`), `code_mixed` (`bool`), `is_uncertain` (`bool`), `is_ambiguous` (`bool`), `script` (`str`), `alternatives` (`List[PredictionAlternative]`), `latency_ms` (`float`), `.to_dict()`.
+- `DetailedDetectionResult`: includes all `DetectionResult` fields plus `primary_language` (alias of `language`), `is_code_mixed` (alias of `code_mixed`), `languages_detected` (`List[str]`), and `segments` (`List[LanguageSegment]`).
+- Use `res.is_uncertain` to abstain on very short/non-linguistic strings (`""`, `"123"`, `"hi"`), and `res.is_ambiguous` to inspect `res.alternatives` on close Indic pairs (`hi`/`ur`, `hi`/`mr`, `bn`/`as`, `ta`/`ml`, `mr`/`kok`, `pa`/`sd`).
+- Invalid `model_path` or malformed `.bin.gz` files raise `FileNotFoundError` or `ValueError`; non-string inputs raise `TypeError`.
+
+## Documentation & Links
 
 - PyPI Package: https://pypi.org/project/lipi-lid/
+- GitHub Repository & Examples: https://github.com/A35-777/lipi/tree/main/examples
 - Hugging Face Model (`A35-777/Lipi_AI`): https://huggingface.co/A35-777/Lipi_AI
-- Repository & Model Card: https://github.com/A35-777/lipi
 - Live Browser Playground: https://lipi-7h0.pages.dev/
-- Migration from `v1.0.0`: https://github.com/A35-777/lipi/blob/lipi-next/docs/migration.md
+- Benchmarks & Methodology (Author-Reported): https://github.com/A35-777/lipi/blob/main/docs/benchmarks.md
+- Migration from `v1.0.0`: https://github.com/A35-777/lipi/blob/main/docs/migration.md
 
 ## License
 

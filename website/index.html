@@ -45,6 +45,15 @@
   </header>
 
   <main id="top">
+    <nav class="mobile-subnav" aria-label="Section navigation">
+      <div class="container mobile-subnav-inner">
+        <a href="#playground">Playground</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#languages">Languages</a>
+        <a href="#sdks">SDKs</a>
+      </div>
+    </nav>
     <section class="hero">
       <div class="container hero-grid">
         <div>
@@ -89,10 +98,13 @@
           <div class="mini-code-head">
             <span>Word-Span Code-Mixing Detection</span>
           </div>
-          <pre>detector.detectDetailed("yaar that meeting was so boring")
-// primary: "hi" · codeMixed: true
+          <pre>const res = detector.detectDetailed(
+  "yaar that meeting was so boring"
+);
+// primary: "hi" · isCodeMixed: true
 // languagesDetected: ["hi", "en"]
-// segments: [["yaar","hi"], ["that meeting was so boring","en"]]</pre>
+// segments: [["yaar", "hi"],
+//   ["that meeting was so boring", "en"]]</pre>
         </aside>
       </div>
     </section>
@@ -179,26 +191,26 @@
         <div class="section-head">
           <h2>Honest Benchmarks: Lipi v1.0.0 vs. Lipi Next v2.0.0</h2>
           <p>
-            Evaluated on clean, deduplicated held-out splits plus a Strict Zero-Exposure External OOD benchmark (`n = 3,981` across 9 unseen datasets), dedicated Short Messages (`<= 4` words), unseen Dakshina Code-Mixing, and `CodeMixBench` word spans on laptop CPU.
+            <strong>Author-reported on CPU</strong> (<code>AMD PRO A12-9800B R7</code>, 4 cores, 8 GB RAM) on clean, deduplicated held-out splits plus a Strict Zero-Exposure External OOD benchmark (<code>n = 3,981</code> across 9 unseen datasets), dedicated Short Messages (<code>&lt;= 4</code> words), unseen Dakshina Code-Mixing, and <code>CodeMixBench</code> word spans. Not yet independently audited; see <a href="https://github.com/A35-777/lipi/blob/main/docs/benchmarks.md" target="_blank" rel="noopener" style="color: var(--accent); text-decoration: underline;">reproduction &amp; methodology docs</a>.
           </p>
         </div>
 
         <div class="kpi-grid">
           <div class="card">
             <div class="kpi-val">89.43%</div>
-            <div class="kpi-label">Strict External OOD (`+16.38 pp` over v1.0.0)</div>
+            <div class="kpi-label">Strict External OOD (+16.38 pp over v1.0.0)</div>
           </div>
           <div class="card">
             <div class="kpi-val">95.44%</div>
-            <div class="kpi-label">Dakshina Code-Mix (`96.50%` CodeMixBench Span-F1)</div>
+            <div class="kpi-label">Dakshina Code-Mix (96.50% CodeMixBench Span-F1)</div>
           </div>
           <div class="card">
             <div class="kpi-val">96.29%</div>
-            <div class="kpi-label">Cleaned Bhasha Romanized + En (`+20.5 pp` Konkani F1)</div>
+            <div class="kpi-label">Cleaned Bhasha Romanized + En (+20.5 pp Konkani F1)</div>
           </div>
           <div class="card">
             <div class="kpi-val">99.31%</div>
-            <div class="kpi-label">Native Scripts (`99.94%` Native Strict OOD)</div>
+            <div class="kpi-label">Native Scripts (99.94% Native Strict OOD)</div>
           </div>
         </div>
 
@@ -272,7 +284,7 @@
         <div class="section-head">
           <h2>Lipi Next Architecture &amp; Data Quality Fixes</h2>
           <p>
-            Four-stage CPU-optimized pipeline combining script routing, dual-bag lexical + character subword features, contextual word-span code-mix tagging, and cleaned native specialists packed into a single `9.55 MiB` `int8` gzip bundle.
+            Four-stage CPU-optimized pipeline combining script routing, dual-bag lexical + character subword features, contextual word-span code-mix tagging, and cleaned native specialists packed into a single <code>9.55 MiB</code> <code>int8</code> gzip bundle.
           </p>
         </div>
 
@@ -280,19 +292,19 @@
           <div class="card">
             <h3>1. Script Routing + Native Dual Specialists</h3>
             <p style="color: var(--text-muted); margin: 8px 0 0; font-size: 0.92rem;">
-              NFC normalization and Unicode block profiling instantly route unique scripts (`Tamil`, `Telugu`, `Gujarati`, `Kannada`, `Malayalam`, `Gurmukhi`, `Odia`, `Ol Chiki`) and apply dual `int8` classifiers on shared scripts (`Devanagari 131k×9`, `Bengali 16k×3`, `Arabic 16k×3`).
+              NFC normalization and Unicode block profiling instantly route unique scripts (<code>Tamil</code>, <code>Telugu</code>, <code>Gujarati</code>, <code>Kannada</code>, <code>Malayalam</code>, <code>Gurmukhi</code>, <code>Odia</code>, <code>Ol Chiki</code>) and apply dual <code>int8</code> classifiers on shared scripts (<code>Devanagari 131k×9</code>, <code>Bengali 16k×3</code>, <code>Arabic 16k×3</code>).
             </p>
           </div>
           <div class="card">
             <h3>2. Dual-Bag MLP + 262k Wide Linear</h3>
             <p style="color: var(--text-muted); margin: 8px 0 0; font-size: 0.92rem;">
-              Separates whole-word &amp; word-bigram hashing (`49,152 × 48`) from boundary character `2..5`-grams (`65,536 × 64`, hidden `192`), blended with a `262,144`-bucket linear classifier with length-adaptive weights and temperature calibration (`ECE = 0.0063`).
+              Separates whole-word &amp; word-bigram hashing (<code>49,152 × 48</code>) from boundary character <code>2..5</code>-grams (<code>65,536 × 64</code>, hidden <code>192</code>), blended with a <code>262,144</code>-bucket linear classifier with length-adaptive weights and temperature calibration (<code>ECE = 0.0063</code>).
             </p>
           </div>
           <div class="card">
             <h3>3. Contextual Span Tagger &amp; Corpus Fixes</h3>
             <p style="color: var(--text-muted); margin: 8px 0 0; font-size: 0.92rem;">
-              A `111.5 KiB` contextual token tagger predicts Indic vs. English spans (`96.50%` Macro Span-F1 on `CodeMixBench`). Removing Marathi contamination in `IndicCorpV2` `gom.txt` and English noise in `Bhasha` `mai` lifted `kok` (+20.5 pp) and `mai` (+20.0 pp).
+              A <code>111.5 KiB</code> contextual token tagger predicts Indic vs. English spans (<code>96.50%</code> Macro Span-F1 on <code>CodeMixBench</code>). Removing Marathi contamination in <code>IndicCorpV2</code> <code>gom.txt</code> and English noise in <code>Bhasha</code> <code>mai</code> lifted <code>kok</code> (+20.5 pp) and <code>mai</code> (+20.0 pp).
             </p>
           </div>
         </div>
@@ -304,7 +316,7 @@
         <div class="section-head">
           <h2>23 Supported Languages (22 Scheduled Indian Languages + English)</h2>
           <p>
-            Full Romanized + native support across 20 Indic languages and English, plus native script support for Dogri (`Devanagari`) and Santali (`Ol Chiki`).
+            Full Romanized + native support across 20 Indic languages and English, plus native script support for Dogri (<code>Devanagari</code>) and Santali (<code>Ol Chiki</code>).
           </p>
         </div>
         <div class="lang-grid" id="lang-grid"></div>
@@ -314,12 +326,12 @@
     <section id="sdks">
       <div class="container">
         <div class="section-head">
-          <h2>Developer SDKs (`lipi-lid` v2.0.0)</h2>
-          <p>Identical `detect()`, `detectDetailed()`, and batch APIs across Python (`NumPy` only) and zero-dependency TypeScript/JavaScript.</p>
+          <h2>Developer SDKs (<code>lipi-lid</code> v2.0.1)</h2>
+          <p>Identical <code>detect()</code>, <code>detectDetailed()</code>, and batch APIs across Python (<code>NumPy</code> only) and zero-dependency TypeScript/JavaScript.</p>
         </div>
 
         <div class="code-tabs" role="tablist">
-          <button class="tab-btn active" type="button" data-tab="py">Python (`lipi-lid`)</button>
+          <button class="tab-btn active" type="button" data-tab="py">Python (lipi-lid)</button>
           <button class="tab-btn" type="button" data-tab="js">JavaScript / Node.js</button>
           <button class="tab-btn" type="button" data-tab="browser">Browser ESM</button>
         </div>
@@ -334,11 +346,11 @@ detector = Lipi.load()
 # Standard sentence prediction
 res = detector.detect("kal tum kya kar rahe ho?")
 print(res.language, res.writing_style, res.confidence)
-# -> hi romanized 0.999
+# -> hi romanized 0.9999
 
 # Word-span code-mixing prediction (v2.0.0)
 cm = detector.detect_detailed("yaar that meeting was so boring")
-print(cm.language, cm.code_mixed, cm.languages_detected)
+print(cm.language, cm.is_code_mixed, cm.languages_detected)
 # -> hi True ['hi', 'en']
 print([(s.text, s.language) for s in cm.segments])
 # -> [('yaar', 'hi'), ('that meeting was so boring', 'en')]</pre>
@@ -356,7 +368,7 @@ console.log(res.language, res.writingStyle, res.confidence);
 // -> "ta" "romanized" 0.980
 
 const cm = detector.detectDetailed("yaar that meeting was so boring");
-console.log(cm.codeMixed, cm.languagesDetected, cm.segments);
+console.log(cm.isCodeMixed, cm.languagesDetected, cm.segments);
 // -> true ["hi", "en"] [...]</pre>
         </div>
 
@@ -384,10 +396,10 @@ console.log(result.languageName, result.confidence, result.segments);</pre>
         <a href="https://pypi.org/project/lipi-lid/" target="_blank" rel="noopener">PyPI</a>
         <a href="https://www.npmjs.com/package/lipi-lid" target="_blank" rel="noopener">npm</a>
         <a href="https://huggingface.co/A35-777/Lipi_AI" target="_blank" rel="noopener">Hugging Face</a>
-        <a href="https://github.com/A35-777/lipi/blob/lipi-next/docs/benchmarks.md" target="_blank" rel="noopener">Benchmarks</a>
-        <a href="https://github.com/A35-777/lipi/blob/lipi-next/docs/architecture.md" target="_blank" rel="noopener">Architecture</a>
-        <a href="https://github.com/A35-777/lipi/blob/lipi-next/docs/migration.md" target="_blank" rel="noopener">v1 → v2 Migration</a>
-        <a href="https://github.com/A35-777/lipi/blob/lipi-next/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        <a href="https://github.com/A35-777/lipi/blob/main/docs/benchmarks.md" target="_blank" rel="noopener">Benchmarks</a>
+        <a href="https://github.com/A35-777/lipi/blob/main/docs/architecture.md" target="_blank" rel="noopener">Architecture</a>
+        <a href="https://github.com/A35-777/lipi/blob/main/docs/migration.md" target="_blank" rel="noopener">v1 → v2 Migration</a>
+        <a href="https://github.com/A35-777/lipi/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
       </div>
     </div>
   </footer>

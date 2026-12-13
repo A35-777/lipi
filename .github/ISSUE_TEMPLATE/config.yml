@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Live Browser Playground
+    url: https://lipi-7h0.pages.dev/
+    about: Test Romanized, native, and code-mixed sentences offline in your browser before filing a prediction issue.
+  - name: Benchmarks & Limitations
+    url: https://github.com/A35-777/lipi/blob/main/docs/benchmarks.md
+    about: Review benchmark methodology, dataset provenance, and documented edge cases.

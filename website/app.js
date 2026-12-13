@@ -221,7 +221,10 @@ async function initPlayground() {
   await ensureDetector("next");
   await runInferenceNow();
 
-  input.addEventListener("input", runInferenceNow);
+  input.addEventListener("input", () => {
+    document.querySelectorAll("#example-pills .pill").forEach((p) => p.classList.remove("active"));
+    runInferenceNow();
+  });
 
   nextBtn.addEventListener("click", async () => {
     activeModel = "next";

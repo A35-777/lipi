@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lipi-lid"
-version = "2.0.0"
+version = "2.0.1"
 description = "Tiny, ultra-fast, privacy-first language identification and code-mixing span detection for romanized and native Indian languages."
 readme = "README.md"
 license = { text = "MIT" }
@@ -43,6 +43,9 @@ dependencies = [
 dev = [
   "pytest>=7.0"
 ]
+
+[project.scripts]
+lipi = "lipi.cli:main"
 
 [project.urls]
 Homepage = "https://lipi-7h0.pages.dev"

@@ -56,6 +56,9 @@ test("detectDetailed produces accurate word-level code-mixed segments", () => {
   assert.equal(d3.primaryLanguage, "hi");
   assert.equal(d3.isCodeMixed, true);
   assert.equal(d3.writingStyle, "mixed");
+  assert.ok(d3.segments.some((s) => s.language === "hi" && s.writingStyle === "native" && s.text.includes("आज")));
+  assert.ok(d3.segments.some((s) => s.language === "en" && s.text === "meeting"));
+  assert.ok(!d3.segments.some((s) => s.language === "other" && s.text.includes("आज")));
 });
 
 test("handles empty, punctuation, short, and legacy bundles gracefully", async () => {
@@ -84,4 +87,19 @@ test("supports batch and detailed batch detection", () => {
   const detBatch = detector.detectDetailedBatch(["kal tum kya kar rahe ho?", "yaar that meeting was so boring"]);
   assert.equal(detBatch.length, 2);
   assert.equal(detBatch[1].isCodeMixed, true);
+});
+
+test("loads default bundled weights and validates invalid inputs and bundles", async () => {
+  const defaultDet = await Lipi.load();
+  assert.equal(defaultDet.bundleFormat, "lipi-next-v2");
+  assert.equal(defaultDet.detect("naan school ku poren").language, "ta");
+
+  await assert.rejects(() => Lipi.load({ modelBytes: new Uint8Array([1, 2, 3, 4]) }), /Invalid Lipi model bundle/);
+  await assert.rejects(
+    () => Lipi.load({ modelBytes: new Uint8Array([76, 73, 80, 73, 10, 0, 0, 0, 123]) }),
+    /Corrupted Lipi model bundle/
+  );
+  assert.throws(() => defaultDet.detect(123), TypeError);
+  assert.throws(() => defaultDet.detectBatch("not-an-array"), TypeError);
+  assert.throws(() => defaultDet.detectDetailedBatch("not-an-array"), TypeError);
 });

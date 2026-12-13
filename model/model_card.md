@@ -58,17 +58,17 @@ metrics:
 ## Model Summary & Parameter Counts
 
 - **Developed by:** Arin Goel (`A35-777`)
-- **Total Trainable Parameters:** `17,843,435` (packed in `int8` + `float16` scales)
-  - Latin DualBagSubwordMLP: `6,580,533`
+- **Total Trainable Parameters:** `13,430,879` (packed in `int8` + `float16` scales; verified against `model/next/metadata/metadata.json` and bundle tensor headers)
+  - Latin DualBagSubwordMLP: `6,582,330`
   - Latin Wide-Linear (`262,144 x 21`): `5,505,045`
   - Contextual Word-Span Tagger (`65,536 x 1`): `65,537`
-  - Native Dual Specialists (Devanagari `131k x 9`, Bengali `16k x 3`, Arabic `16k x 3` + `mai`/`kok` cleaned): `5,692,320`
+  - Native Dual Specialists (Devanagari `131k x 9`, Bengali `16k x 3`, Arabic `16k x 3`): `1,277,967`
 - **Compressed Size (`lipi-next-v2.bin.gz`):** `9.55 MiB` (`10.01 MB`, `10,008,720` bytes)
 - **Raw Uncompressed Bundle:** `14.05 MiB` (`14.73 MB`, `14,733,156` bytes)
 - **Languages Supported:** 22 Scheduled Indian Languages + English (`23` native scripts; `21` Romanized + English classes)
 - **License:** MIT
 
-## Measured Benchmark Summary (CPU: AMD PRO A12-9800B R7, 4 cores, 8 GB RAM)
+## Measured Benchmark Summary (Author-Reported, CPU: AMD PRO A12-9800B R7, 4 cores, 8 GB RAM)
 
 | Evaluation Split | Count | Lipi v1.0.0 | **Lipi Next v2.0.0** |
 | :--- | :---: | :---: | :---: |
