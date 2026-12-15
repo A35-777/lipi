@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lipi-lid"
-version = "2.0.1"
+version = "2.0.2"
 description = "Tiny, offline, NumPy-only language identification and word-span code-mixing detection for 22 Indian languages + English (Hinglish, Tanglish, Banglish, native scripts)."
 readme = "README.md"
 license = { text = "MIT" }

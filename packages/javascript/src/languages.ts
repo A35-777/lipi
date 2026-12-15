@@ -57,6 +57,7 @@ export function isAmbiguousPair(a: string, b: string): boolean {
 const SCRIPT_RANGES: Array<[string, number, number]> = [
   ["Devanagari", 0x0900, 0x097f],
   ["Devanagari", 0xa8e0, 0xa8ff],
+  ["Devanagari", 0x1cd0, 0x1cff],
   ["Bengali", 0x0980, 0x09ff],
   ["Gurmukhi", 0x0a00, 0x0a7f],
   ["Gujarati", 0x0a80, 0x0aff],
@@ -67,12 +68,40 @@ const SCRIPT_RANGES: Array<[string, number, number]> = [
   ["Malayalam", 0x0d00, 0x0d7f],
   ["Arabic", 0x0600, 0x06ff],
   ["Arabic", 0x0750, 0x077f],
+  ["Arabic", 0x08a0, 0x08ff],
   ["Arabic", 0xfb50, 0xfdff],
   ["Arabic", 0xfe70, 0xfeff],
   ["Meitei", 0xabc0, 0xabff],
   ["Meitei", 0xaae0, 0xaaff],
   ["Ol_Chiki", 0x1c50, 0x1c7f],
 ];
+
+const NON_ALPHA_SCRIPT_RANGES: Array<[number, number]> = [
+  [0x060c, 0x060c],
+  [0x061b, 0x061b],
+  [0x061f, 0x061f],
+  [0x0660, 0x066d],
+  [0x06d4, 0x06d4],
+  [0x06f0, 0x06f9],
+  [0x0964, 0x0970],
+  [0x09e6, 0x09f1],
+  [0x09f2, 0x09fa],
+  [0x0a66, 0x0a6f],
+  [0x0ae6, 0x0aef],
+  [0x0af1, 0x0af1],
+  [0x0b66, 0x0b70],
+  [0x0be6, 0x0bfa],
+  [0x0c66, 0x0c6f],
+  [0x0c78, 0x0c7f],
+  [0x0ce6, 0x0cef],
+  [0x0d66, 0x0d79],
+  [0xabeb, 0xabeb],
+  [0xabf0, 0xabf9],
+  [0x1c50, 0x1c59],
+  [0x1c7e, 0x1c7f],
+];
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ENGLISH_MARKERS = new Set([
   "the", "and", "that", "this", "with", "for", "from", "they", "have", "has",
@@ -100,27 +129,54 @@ const ENGLISH_MARKERS = new Set([
 
 export function normalizeInput(text: string): string {
   if (!text) return "";
-  return text
-    .normalize("NFC")
-    .replace(/[\u200b\u200c\u200d\ufeff\u00ad]/g, "")
+  let s = text.normalize("NFC");
+  if (/[\uff01-\uff5e]/.test(s)) {
+    s = s.replace(/[\uff01-\uff5e]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+  }
+  return s
+    .replace(/[\u200b\u200c\u200d\u200e\u200f\u2060\ufeff\u00ad]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
+export function isNonLinguisticToken(tok: string): boolean {
+  const t = tok.trim();
+  if (!t) return true;
+  const low = t.toLowerCase();
+  if (t.startsWith("@") || low.startsWith("http://") || low.startsWith("https://") || low.startsWith("www.")) {
+    return true;
+  }
+  if (t.includes("@") && EMAIL_RE.test(t)) return true;
+  return false;
+}
+
 export function classifyCharScript(cp: number): string | null {
-  if (
-    (cp >= 0x0041 && cp <= 0x005a) ||
-    (cp >= 0x0061 && cp <= 0x007a) ||
-    (cp >= 0x00c0 && cp <= 0x024f) ||
-    (cp >= 0x1e00 && cp <= 0x1eff)
-  ) {
+  if ((cp >= 0x0041 && cp <= 0x005a) || (cp >= 0x0061 && cp <= 0x007a)) {
     return "Latin";
+  }
+  if (cp < 0x0080) return null;
+  if ((cp >= 0x00c0 && cp <= 0x024f) || (cp >= 0x1e00 && cp <= 0x1eff)) {
+    return "Latin";
+  }
+  for (let i = 0; i < NON_ALPHA_SCRIPT_RANGES.length; i++) {
+    const [lo, hi] = NON_ALPHA_SCRIPT_RANGES[i];
+    if (cp >= lo && cp <= hi) return null;
   }
   for (let i = 0; i < SCRIPT_RANGES.length; i++) {
     const [name, lo, hi] = SCRIPT_RANGES[i];
     if (cp >= lo && cp <= hi) return name;
   }
   return null;
+}
+
+export function countScriptAlpha(text: string): number {
+  let total = 0;
+  for (let i = 0; i < text.length; ) {
+    const cp = text.codePointAt(i)!;
+    i += cp > 0xffff ? 2 : 1;
+    if (classifyCharScript(cp) !== null) total++;
+  }
+  return total;
 }
 
 export interface ScriptProfile {

@@ -1,10 +1,10 @@
-# Lipi API Reference (`lipi-lid` v2.0.1)
+# Lipi API Reference (`lipi-lid` v2.0.2)
 
 Complete reference for the **Python (`lipi`)** and **JavaScript / TypeScript (`lipi-lid`)** SDKs and the **`lipi` CLI**, backed by the **Lipi Next v2.0.0** offline weights (`lipi-next-v2.bin.gz`, `9.55 MiB` compressed) and backward-compatible with legacy `lipi-v1.bin.gz` weights.
 
 ---
 
-## 1. Python SDK (`lipi-lid` >= 2.0.1)
+## 1. Python SDK (`lipi-lid` >= 2.0.2)
 
 Requires Python `>= 3.9` and `numpy>=1.23.0`.
 
@@ -14,7 +14,8 @@ Requires Python `>= 3.9` and `numpy>=1.23.0`.
 - `DetailedDetectionResult`
 - `LanguageSegment`
 - `PredictionAlternative`
-- `__version__` (`"2.0.1"`)
+- `LANGUAGE_NAMES` (`Dict[str, str]`)
+- `__version__` (`"2.0.2"`)
 
 ### Loading the Detector
 ```python
@@ -27,6 +28,7 @@ detector = Lipi.load()
 detector = Lipi.load("path/to/lipi-v1.bin.gz")
 ```
 
+- `Lipi.supported_languages() -> Dict[str, str]` — returns a dictionary mapping the 23 supported language codes (`"hi"`..`"sat"`) to English names without requiring weights to be loaded first.
 - `Lipi.load(model_path: Optional[Union[str, Path]] = None) -> Lipi`
   - **Raises `FileNotFoundError`** if an explicit `model_path` does not exist.
   - **Raises `ValueError`** if `model_path` is a directory, gzip decompression fails, or the `LIPI` binary header/metadata JSON is invalid or corrupted.
@@ -94,11 +96,11 @@ lipi --version
 | `-j`, `--json` | `False` | Emits JSON instead of human-readable text |
 | `-k`, `--top-k` | `3` | Maximum ranked alternatives |
 | `--weights` | bundled v2 | Optional `.bin.gz` weights path (exits with code `2` on invalid file) |
-| `-V`, `--version` | — | Prints `lipi-lid 2.0.1` |
+| `-V`, `--version` | — | Prints `lipi-lid 2.0.2` |
 
 ---
 
-## 3. JavaScript / TypeScript SDK (`lipi-lid` >= 2.0.1)
+## 3. JavaScript / TypeScript SDK (`lipi-lid` >= 2.0.2)
 
 Supports Node.js `>= 18.0.0` (both ESM `import` and CommonJS `require`) and modern browsers with zero runtime dependencies.
 
@@ -114,17 +116,21 @@ import { Lipi } from "lipi-lid";
 // Node.js (auto-discovers bundled weights/lipi-next-v2.bin.gz via ESM or CJS)
 const detector = await Lipi.load();
 
-// Node.js custom path
+// Node.js custom path (options object or string path)
 const legacy = await Lipi.load({ modelPath: "./lipi-v1.bin.gz" });
+const legacyFromStr = await Lipi.load("./lipi-v1.bin.gz");
 
 // Browser (serve weights/lipi-next-v2.bin.gz as a static asset)
 const browserDetector = await Lipi.load({ modelPath: "/weights/lipi-next-v2.bin.gz" });
 
 // Any environment with preloaded bytes
 const fromBytes = await Lipi.load({ modelBytes: uint8ArrayOrArrayBuffer });
+
+// Inspect all 23 supported languages
+const langs = Lipi.supportedLanguages();
 ```
 
-> **Important:** `Lipi.load()` accepts a `LoadOptions` object (`{ modelPath?, modelBytes? }`), not a bare string path. Passing `{ modelPath }` in a browser requires serving the `.bin.gz` asset over HTTP/HTTPS.
+> **Note:** As of `2.0.2`, `Lipi.load()` accepts either a `LoadOptions` object (`{ modelPath?, modelBytes? }`) or a `string` path/URL (`<= 2.0.1` required `{ modelPath }`). Passing a browser path requires serving the `.bin.gz` asset over HTTP/HTTPS.
 
 ### Inference Methods
 - `detector.detect(text: string, topK = 3): DetectionResult` — throws `TypeError` if `typeof text !== "string"`.

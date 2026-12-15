@@ -114,3 +114,97 @@ test("loads default bundled weights and validates invalid inputs and bundles", a
   assert.ok(serialized.segments.some((s) => s.language === "hi" && s.writingStyle === "native"));
   assert.equal(mixedBatch[1].language, "en");
 });
+
+test("handles Unicode danda, Indic numerals, URLs/mentions, mixed scripts, and API polish", async () => {
+  for (const [txt, expLang, expScript] of [
+    ["আমি বাংলায় কথা বলি। তুমি কেমন আছো।", "bn", "Bengali"],
+    ["ਪੰਜਾਬੀ ਮੇਰੀ ਮਾਂ ਬੋਲੀ ਹੈ। ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ।", "pa", "Gurmukhi"],
+    ["தமிழ் ஒரு செம்மொழி ஆகும்। வணக்கம்।", "ta", "Tamil"],
+    ["ଓଡ଼ିଆ ଏକ ଶାସ୍ତ୍ରୀୟ ଭାଷା। ନମସ୍କାର।", "or", "Oriya"],
+    ["मैं आज घर जा रहा हूँ॥", "hi", "Devanagari"],
+  ]) {
+    const res = detector.detect(txt);
+    assert.equal(res.language, expLang);
+    assert.equal(res.script, expScript);
+    assert.equal(res.writingStyle, "native");
+    assert.equal(res.codeMixed, false);
+  }
+
+  const indicDigits = detector.detect("१२३४५ ६७८९०");
+  assert.equal(indicDigits.language, "unknown");
+  assert.equal(indicDigits.isUncertain, true);
+
+  const fullwidth = detector.detect("ｐｌｅａｓｅ　ｓｅｎｄ　ｔｈｅ　ｒｅｐｏｒｔ");
+  assert.equal(fullwidth.language, "en");
+
+  for (const pureOther of ["https://lipi-7h0.pages.dev/", "@arjun_99", "dev@example.org"]) {
+    const res = detector.detectDetailed(pureOther);
+    assert.equal(res.language, "unknown");
+    assert.equal(res.isUncertain, true);
+    assert.ok(res.segments.length > 0 && res.segments.every((s) => s.language === "other"));
+  }
+
+  const withUrlHi = detector.detectDetailed(
+    "@rohan_99 https://docs.example.org/v2/install?token=abc123def456 kal tum kya kar rahe ho?"
+  );
+  assert.equal(withUrlHi.language, "hi");
+  assert.equal(withUrlHi.codeMixed, false);
+  assert.ok(withUrlHi.segments.some((s) => s.language === "other" && s.text.includes("@rohan_99")));
+
+  const shortMixedTa = detector.detectDetailed("hi தமிழ்");
+  assert.equal(shortMixedTa.language, "ta");
+  assert.equal(shortMixedTa.writingStyle, "mixed");
+  assert.equal(shortMixedTa.isCodeMixed, true);
+  assert.ok(!shortMixedTa.segments.some((s) => s.language === "ta" && s.text.includes("hi")));
+
+  const supported = Lipi.supportedLanguages();
+  assert.equal(Object.keys(supported).length, 23);
+  assert.equal(supported.hi, "Hindi");
+  assert.equal(supported.unknown, undefined);
+
+  const loadedByStr = await Lipi.load(weightsPath);
+  assert.equal(loadedByStr.detect("naan school ku poren").language, "ta");
+
+  await assert.rejects(() => Lipi.load({ modelBytes: new Uint8Array([1]) }), /Invalid Lipi weights buffer/);
+  await assert.rejects(
+    () => Lipi.load({ modelBytes: new Uint8Array([0x1f, 0x8b, 0x08, 0x00, 0x00]) }),
+    /Failed to decompress Lipi weights/
+  );
+  assert.throws(() => detector.detect("hello", Number.NaN), TypeError);
+  assert.throws(() => detector.detect("hello", "3"), TypeError);
+  assert.equal(detector.detect("please send the report", 0).alternatives.length, 1);
+
+  await assert.rejects(() => Lipi.load({ modelPath: 123 }), TypeError);
+  await assert.rejects(() => Lipi.load({ modelBytes: "invalid" }), TypeError);
+
+  const origWindow = globalThis.window;
+  const origFetch = globalThis.fetch;
+  try {
+    globalThis.window = {};
+    globalThis.fetch = async () => new Response();
+    await assert.rejects(() => Lipi.load(), /In browser environments, Lipi\.load\(\) requires/);
+  } finally {
+    if (origWindow === undefined) delete globalThis.window;
+    else globalThis.window = origWindow;
+    globalThis.fetch = origFetch;
+  }
+
+  const truncHdr = new TextEncoder().encode(
+    JSON.stringify({
+      format: "lipi-next-v2",
+      latin: { labels: ["hi", "en"] },
+      native: {},
+      tensors: { "latn.mlp.w_emb_q": { dtype: "int8", shape: [2, 2], offset: 0, length: 999 } },
+    })
+  );
+  const truncBuf = new Uint8Array(8 + truncHdr.length + 1);
+  truncBuf.set([76, 73, 80, 73], 0);
+  new DataView(truncBuf.buffer).setUint32(4, truncHdr.length, true);
+  truncBuf.set(truncHdr, 8);
+  await assert.rejects(() => Lipi.load({ modelBytes: truncBuf }), /truncated tensor payload/);
+
+  assert.throws(() => detector.detectBatch(["kal tum kya kar rahe ho?", 42]), TypeError);
+  const longRes = detector.detect("kal tum kya kar rahe ho? ".repeat(250).trim());
+  assert.equal(longRes.language, "hi");
+  assert.equal(longRes.writingStyle, "romanized");
+});

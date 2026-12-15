@@ -37,7 +37,7 @@ async def lifespan(_app: FastAPI):
     _STATE.clear()
 
 
-app = FastAPI(title="Lipi Language Detection Service", version="2.0.1", lifespan=lifespan)
+app = FastAPI(title="Lipi Language Detection Service", version="2.0.2", lifespan=lifespan)
 
 
 def get_detector() -> Lipi:

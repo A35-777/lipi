@@ -8,7 +8,7 @@ Structured reference for AI assistants, automated coding agents, and application
 
 **Lipi** is an MIT-licensed, `9.55 MiB` (`10.01 MB`) offline **language identification (LID) and word-span code-mixing library** for **22 Scheduled Indian Languages + English**.
 - **Model release:** **Lipi Next v2.0.0** (`lipi-next-v2.bin.gz`, `int8`-quantized binary format `LIPI`).
-- **SDK release:** **`lipi-lid` v2.0.1** on PyPI (Python, `numpy`-only) and npm (TypeScript/JavaScript ESM/CJS/Browser, zero external runtime dependencies).
+- **SDK release:** **`lipi-lid` v2.0.2** on PyPI (Python, `numpy`-only) and npm (TypeScript/JavaScript ESM/CJS/Browser, zero external runtime dependencies).
 - **Non-generative classifier:** Lipi identifies languages and code-mixed word spans on CPU in a few milliseconds; it does **not** translate, transliterate, or generate text.
 
 ---

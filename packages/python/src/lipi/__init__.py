@@ -7,13 +7,15 @@ from .detector import (
     Lipi,
     PredictionAlternative,
 )
+from .languages import LANGUAGE_NAMES
 
-__version__ = "2.0.1"
+__version__ = "2.0.2"
 __all__ = [
     "Lipi",
     "DetectionResult",
     "DetailedDetectionResult",
     "LanguageSegment",
     "PredictionAlternative",
+    "LANGUAGE_NAMES",
     "__version__",
 ]

@@ -1,6 +1,6 @@
 # Using LIPI with AI Coding Assistants
 
-Practical guide and verified prompts for using ChatGPT, Claude, Gemini, Cursor, GitHub Copilot, and terminal coding agents to add **Lipi** (`lipi-lid` v2.0.1) correctly to your applications.
+Practical guide and verified prompts for using ChatGPT, Claude, Gemini, Cursor, GitHub Copilot, and terminal coding agents to add **Lipi** (`lipi-lid` v2.0.2) correctly to your applications.
 
 ---
 
@@ -9,7 +9,7 @@ Practical guide and verified prompts for using ChatGPT, Claude, Gemini, Cursor, 
 When asking an AI assistant to write Lipi code, point it to [`llms.txt`](../llms.txt) or paste these verified constraints so it never hallucinates non-existent APIs:
 - **Package name on BOTH PyPI and npm:** `lipi-lid` (Python imports `from lipi import Lipi`; JS/TS imports `import { Lipi } from "lipi-lid"`).
 - **Python loading:** `detector = Lipi.load()` (sync, optional `model_path` string/Path).
-- **JavaScript loading:** `const detector = await Lipi.load()` in Node.js; `await Lipi.load({ modelPath: "/weights/lipi-next-v2.bin.gz" })` or `{ modelBytes }` in the browser. Always pass an options object in JS, never a bare string.
+- **JavaScript loading:** `const detector = await Lipi.load()` in Node.js; `await Lipi.load({ modelPath: "/weights/lipi-next-v2.bin.gz" })` (or a string URL/path in `>= 2.0.2`, or `{ modelBytes }`) in the browser. For compatibility with `<= 2.0.1`, `{ modelPath }` works everywhere.
 - **Methods:** `detect`, `detect_detailed` / `detectDetailed`, `detect_batch` / `detectBatch`, `detect_detailed_batch` / `detectDetailedBatch`.
 - **Naming convention:** Python returns `snake_case` (`writing_style`, `is_uncertain`, `is_ambiguous`, `languages_detected`); JS returns `camelCase` (`writingStyle`, `isUncertain`, `isAmbiguous`, `languagesDetected`).
 - **Always handle:** `is_uncertain` / `isUncertain` for short/ambiguous inputs and `is_ambiguous` / `isAmbiguous` for close Indic pairs.
@@ -19,10 +19,10 @@ When asking an AI assistant to write Lipi code, point it to [`llms.txt`](../llms
 ## 1. Prompt: Add LIPI to an Existing Python Project
 
 ```text
-Integrate the offline language detector `lipi-lid` (v2.0.1) into my Python project.
+Integrate the offline language detector `lipi-lid` (v2.0.2) into my Python project.
 
 Facts you must follow:
-- Install dependency: `lipi-lid>=2.0.1` (only depends on `numpy>=1.23.0`).
+- Install dependency: `lipi-lid>=2.0.2` (only depends on `numpy>=1.23.0`).
 - Import: `from lipi import Lipi`
 - Initialize `detector = Lipi.load()` once as a startup singleton (never per-request).
 - Use `detector.detect(text)` returning `.language`, `.language_name`, `.writing_style`, `.confidence`, `.code_mixed`, `.is_uncertain`, `.is_ambiguous`, `.alternatives`, `.to_dict()`.
@@ -91,12 +91,12 @@ Add `lipi-lid` as a lightweight local pre-filter before our downstream handler:
 Help me debug a `lipi-lid` integration issue. Verify these exact checks before rewriting application logic:
 
 1. Version & CLI check:
-   - Python: run `pip show lipi-lid` and `lipi --version` (should report `2.0.1` with CLI support), and test `lipi --detailed "test sentence"`.
-   - JS: check `package.json` uses `lipi-lid@^2.0.1` and Node `>= 18.0.0`.
+   - Python: run `pip show lipi-lid` and `lipi --version` (should report `2.0.2` with CLI support), and test `lipi --detailed "test sentence"`.
+   - JS: check `package.json` uses `lipi-lid@^2.0.2` and Node `>= 18.0.0`.
 2. Loader signature check:
    - In Python: `Lipi.load()` takes an optional string/Path (raising `FileNotFoundError` or `ValueError` on bad bundles).
-   - In Browser JS: `Lipi.load({ modelPath: "/weights/lipi-next-v2.bin.gz" })` MUST receive an options object and the `.bin.gz` URL must return HTTP 200 binary gzip bytes (not an HTML 404 page). Calling `Lipi.load()` with no options only works in Node.js.
-   - Never pass a bare string like `Lipi.load("./file.bin.gz")` in JS; use `{ modelPath: "./file.bin.gz" }`.
+   - In Browser JS: `Lipi.load({ modelPath: "/weights/lipi-next-v2.bin.gz" })` MUST resolve HTTP 200 binary gzip bytes (not an HTML 404 page). Calling `Lipi.load()` with no options only works in Node.js.
+   - Note: passing a bare string path like `Lipi.load("./file.bin.gz")` requires `lipi-lid>=2.0.2`; on `2.0.1`, use `{ modelPath: "./file.bin.gz" }`.
 3. Input & type guards:
    - `detect()` requires a `str` / `string`.
    - `detect_batch()` / `detectBatch()` requires a sequence/array of strings (not a bare string).

@@ -2,7 +2,7 @@
 
 > Tiny (`9.55 MiB` compressed), offline, CPU/browser language identification and word-span code-mixing library for 22 Scheduled Indian Languages and English — covering Hinglish, Tanglish, Banglish, Tenglish, Roman Urdu, Romi Konkani, Maithili, native Indic scripts, and Indic/English code-mixed sentences.
 
-- Package name (PyPI & npm): `lipi-lid` (`v2.0.1` SDKs, bundled `Lipi Next v2.0.0` `int8` weights)
+- Package name (PyPI & npm): `lipi-lid` (`v2.0.2` SDKs, bundled `Lipi Next v2.0.0` `int8` weights)
 - License: MIT
 - Live Browser Playground: https://lipi-7h0.pages.dev/
 - GitHub Repository: https://github.com/A35-777/lipi
@@ -17,7 +17,7 @@
 
 - [README](https://github.com/A35-777/lipi/blob/main/README.md): Overview, quickstart, install comparison, output schema, troubleshooting, and limitations
 - [API Reference](https://github.com/A35-777/lipi/blob/main/docs/api_reference.md): Complete Python, CLI, and TypeScript/JS method signatures and return types
-- [AI Integration Guide](https://github.com/A35-777/lipi/blob/main/docs/ai_integration_guide.md): End-to-end capabilities, supported languages, error handling, and scope rules
+- [AI Integration Guide](https://github.com/A35-777/lipi/blob/main/docs/ai_integration.md): End-to-end capabilities, supported languages, error handling, and scope rules
 - [Python Integration Guide](https://github.com/A35-777/lipi/blob/main/docs/python_integration.md): FastAPI, Flask, Django, batch processing, and routing patterns
 - [JavaScript Integration Guide](https://github.com/A35-777/lipi/blob/main/docs/javascript_integration.md): Node.js ESM/CJS, Express.js, Browser loading, batch, and routing patterns
 - [Use-Case Reference](https://github.com/A35-777/lipi/blob/main/docs/use_cases.md): Appropriate tasks, abstention rules (`is_uncertain`), and documented limitations

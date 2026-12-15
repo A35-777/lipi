@@ -1,11 +1,11 @@
-# Lipi (`lipi-lid` v2.0.1 · Lipi Next v2.0.0 Model)
+# Lipi (`lipi-lid` v2.0.2 · Lipi Next v2.0.0 Model)
 
 **Understand Every Way India Writes — 100% offline, in milliseconds.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v2.0.1-indigo.svg)](https://github.com/A35-777/lipi/releases/tag/v2.0.1)
-[![PyPI](https://img.shields.io/badge/PyPI-lipi--lid%20v2.0.1-3775A9.svg)](https://pypi.org/project/lipi-lid/)
-[![npm](https://img.shields.io/badge/npm-lipi--lid%20v2.0.1-CB3837.svg)](https://www.npmjs.com/package/lipi-lid)
+[![Release](https://img.shields.io/badge/release-v2.0.2-indigo.svg)](https://github.com/A35-777/lipi/releases/tag/v2.0.2)
+[![PyPI](https://img.shields.io/badge/PyPI-lipi--lid%20v2.0.2-3775A9.svg)](https://pypi.org/project/lipi-lid/)
+[![npm](https://img.shields.io/badge/npm-lipi--lid%20v2.0.2-CB3837.svg)](https://www.npmjs.com/package/lipi-lid)
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-A35--777%2FLipi__AI-FFD21E.svg)](https://huggingface.co/A35-777/Lipi_AI)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-lipi--7h0.pages.dev-0f766e.svg)](https://lipi-7h0.pages.dev/)
 [![llms.txt](https://img.shields.io/badge/AI%20Docs-llms.txt-4f46e5.svg)](llms.txt)
@@ -237,8 +237,8 @@ Tested, zero-bloat integration examples live in [`examples/`](examples/):
 
 ## Links & Repository Structure
 
-- **PyPI (`lipi-lid` v2.0.1):** https://pypi.org/project/lipi-lid/
-- **npm (`lipi-lid` v2.0.1):** https://www.npmjs.com/package/lipi-lid
+- **PyPI (`lipi-lid` v2.0.2):** https://pypi.org/project/lipi-lid/
+- **npm (`lipi-lid` v2.0.2):** https://www.npmjs.com/package/lipi-lid
 - **Live Playground:** https://lipi-7h0.pages.dev/
 - **Hugging Face Model (`A35-777/Lipi_AI`):** https://huggingface.co/A35-777/Lipi_AI
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md) · **Architecture:** [docs/architecture.md](docs/architecture.md) · **Migration (v1 -> v2):** [docs/migration.md](docs/migration.md) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)

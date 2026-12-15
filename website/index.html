@@ -143,6 +143,7 @@
               <button class="pill" type="button" data-text="தமிழ் ஒரு செம்மொழி ஆகும்">Native Tamil</button>
               <button class="pill" type="button" data-text="आज का meeting बहुत important है">Mixed Script</button>
               <button class="pill" type="button" data-text="kya">Short: kya</button>
+              <button class="pill" type="button" data-text="@rohan_99 https://lipi-7h0.pages.dev/ kal tum kya kar rahe ho?">URL + Hinglish</button>
               <button class="pill" type="button" data-text="Please send the quarterly report before 5 PM.">English</button>
             </div>
 
@@ -343,7 +344,7 @@
     <section id="sdks">
       <div class="container">
         <div class="section-head">
-          <h2>Developer SDKs (<code>lipi-lid</code> v2.0.1)</h2>
+          <h2>Developer SDKs (<code>lipi-lid</code> v2.0.2)</h2>
           <p>Identical <code>detect()</code>, <code>detectDetailed()</code>, and batch APIs across Python (<code>NumPy</code> only) and zero-dependency TypeScript/JavaScript.</p>
         </div>
 
@@ -423,7 +424,7 @@ console.log(cm.isCodeMixed, cm.languagesDetected, cm.segments);
             <span>100% Client-Side Browser ESM</span>
             <button class="copy-btn" data-copy-target="code-browser" type="button">Copy Browser ESM</button>
           </div>
-          <pre id="code-browser">import { Lipi } from "./lipi.js";
+          <pre id="code-browser">import { Lipi } from "./assets/lipi.js";
 
 const detector = await Lipi.load({
   modelPath: "/weights/lipi-next-v2.bin.gz", // 9.55 MiB (10.01 MB) gzipped
@@ -465,7 +466,7 @@ api.post("/detect", (req, res) => res.json(detector.detectDetailed(req.body.text
   <footer>
     <div class="container footer-inner">
       <div>
-        <strong>Lipi Next</strong> v2.0.0 · <code>lipi-lid</code> v2.0.1 · Built by Arin Goel · MIT License
+        <strong>Lipi Next</strong> v2.0.0 · <code>lipi-lid</code> v2.0.2 · Built by Arin Goel · MIT License
       </div>
       <div class="footer-links">
         <a href="https://github.com/A35-777/lipi" target="_blank" rel="noopener">GitHub</a>

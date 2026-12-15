@@ -2,8 +2,10 @@ import {
   LANGUAGE_NAMES,
   UNIQUE_SCRIPT_LANG,
   classifyCharScript,
+  countScriptAlpha,
   detectLexicalCodemix,
   isAmbiguousPair,
+  isNonLinguisticToken,
   normalizeInput,
   profileScripts,
 } from "./languages.js";
@@ -76,10 +78,20 @@ const ALPHA_RE = /[a-zA-Z]/;
 const HYPH_SUFFIX_RE = /^([a-z0-9']+)-(e|r|er|te|ta|il|ku|la|oda|nu|ki|lo|na|chi|cha|chya|mein|se)$/;
 
 function fnv1a32Str(str: string): number {
-  const b = TEXT_ENCODER.encode(str);
   let h = 2166136261;
-  for (let i = 0; i < b.length; i++) {
-    h ^= b[i];
+  const n = str.length;
+  for (let i = 0; i < n; i++) {
+    const c = str.charCodeAt(i);
+    if (c >= 0x80) {
+      const b = TEXT_ENCODER.encode(str);
+      h = 2166136261;
+      for (let j = 0; j < b.length; j++) {
+        h ^= b[j];
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h;
+    }
+    h ^= c;
     h = Math.imul(h, 16777619) >>> 0;
   }
   return h;
@@ -152,17 +164,15 @@ function extractDualHashes(
 }
 
 function isOtherToken(tok: string): boolean {
-  const t = tok.trim();
-  if (!t) return true;
-  if (t.startsWith("@") || t.startsWith("http") || t.startsWith("www.")) return true;
-  return !ALPHA_RE.test(t);
+  if (isNonLinguisticToken(tok)) return true;
+  return !ALPHA_RE.test(tok);
 }
 
 function cleanWord(tok: string): string {
   return tok
     .toLowerCase()
-    .replace(/^[#@"'(]+/, "")
-    .replace(/[.,!?;:"')]+$/, "");
+    .replace(/^[#@"'([{\u201c\u2018]+/, "")
+    .replace(/[.,!?;:"')\]}\u201d\u2019\u2026\u2014\u2013]+$/, "");
 }
 
 function onlyLowerAscii(w: string): string {
@@ -263,17 +273,27 @@ function layerNorm(x: Float32Array, w: Float32Array, b: Float32Array, eps = 1e-5
 }
 
 async function gunzipBytes(bytes: Uint8Array): Promise<Uint8Array> {
-  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes;
-  if (typeof DecompressionStream !== "undefined") {
-    const ds = new DecompressionStream("gzip");
-    const writer = ds.writable.getWriter();
-    writer.write(bytes as unknown as BufferSource);
-    writer.close();
-    const res = await new Response(ds.readable).arrayBuffer();
-    return new Uint8Array(res);
+  if (bytes.length < 2) {
+    throw new Error("Invalid Lipi weights buffer: data is empty or truncated");
   }
-  const nodeZlib = await import("node:zlib");
-  return new Uint8Array(nodeZlib.gunzipSync(bytes));
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes;
+  try {
+    const proc = (globalThis as { process?: { versions?: { node?: string } } }).process;
+    const isNode = Boolean(proc?.versions?.node);
+    if (!isNode && typeof DecompressionStream !== "undefined") {
+      const ds = new DecompressionStream("gzip");
+      const writer = ds.writable.getWriter();
+      writer.write(bytes as unknown as BufferSource);
+      writer.close();
+      const res = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(res);
+    }
+    const nodeZlib = await import("node:zlib");
+    return new Uint8Array(nodeZlib.gunzipSync(bytes));
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new Error(`Failed to decompress Lipi weights bundle: ${msg}`);
+  }
 }
 
 export class Lipi {
@@ -364,15 +384,23 @@ export class Lipi {
       throw new Error("Corrupted Lipi model bundle: missing required metadata sections");
     }
     const payloadBase = baseOff + 8 + headerLen;
+    const payloadLen = aligned.byteLength - 8 - headerLen;
     const tensors: Record<string, TensorMeta> = header.tensors;
 
     const getCount = (shape: number[]) => shape.reduce((a, b) => a * b, 1);
-    const getInt8 = (name: string) => {
+    const assertTensor = (name: string): TensorMeta => {
       const t = tensors[name];
+      if (!t || typeof t.offset !== "number" || typeof t.length !== "number" || t.offset < 0 || t.length < 0 || t.offset + t.length > payloadLen) {
+        throw new Error(`Corrupted Lipi model bundle: truncated tensor payload for '${name}'`);
+      }
+      return t;
+    };
+    const getInt8 = (name: string) => {
+      const t = assertTensor(name);
       return new Int8Array(buf, payloadBase + t.offset, getCount(t.shape));
     };
     const getF32 = (name: string) => {
-      const t = tensors[name];
+      const t = assertTensor(name);
       if (t.dtype === "float16") return decodeFloat16Array(buf, payloadBase + t.offset, getCount(t.shape));
       return new Float32Array(buf, payloadBase + t.offset, getCount(t.shape));
     };
@@ -478,23 +506,50 @@ export class Lipi {
     }
   }
 
+  /** Return a mapping of the 23 supported language codes to English names. */
+  static supportedLanguages(): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const [code, name] of Object.entries(LANGUAGE_NAMES)) {
+      if (code !== "unknown" && code !== "uncertain" && code !== "other") {
+        out[code] = name;
+      }
+    }
+    return out;
+  }
+
   /** Load Lipi model in Browser (via URL/fetch) or Node.js (via filesystem or custom path). */
-  static async load(options: LoadOptions = {}): Promise<Lipi> {
-    if (options.modelBytes) {
-      const u8 = options.modelBytes instanceof Uint8Array ? options.modelBytes : new Uint8Array(options.modelBytes);
+  static async load(options: LoadOptions | string = {}): Promise<Lipi> {
+    const resolvedOpts: LoadOptions = typeof options === "string" ? { modelPath: options } : options;
+    if (!resolvedOpts || typeof resolvedOpts !== "object") {
+      throw new TypeError("Lipi.load expects an options object or model path string");
+    }
+    if (resolvedOpts.modelBytes !== undefined) {
+      if (!(resolvedOpts.modelBytes instanceof Uint8Array || resolvedOpts.modelBytes instanceof ArrayBuffer)) {
+        throw new TypeError("options.modelBytes must be a Uint8Array or ArrayBuffer");
+      }
+      const u8 =
+        resolvedOpts.modelBytes instanceof Uint8Array
+          ? resolvedOpts.modelBytes
+          : new Uint8Array(resolvedOpts.modelBytes);
       return new Lipi(await gunzipBytes(u8));
+    }
+    if (resolvedOpts.modelPath !== undefined && typeof resolvedOpts.modelPath !== "string") {
+      throw new TypeError("options.modelPath must be a string");
     }
 
     const isBrowser = typeof window !== "undefined" && typeof fetch !== "undefined";
+    if (isBrowser && !resolvedOpts.modelPath) {
+      throw new Error("In browser environments, Lipi.load() requires { modelPath } or { modelBytes }.");
+    }
     const isHttp =
-      !!options.modelPath &&
-      (options.modelPath.startsWith("http://") ||
-        options.modelPath.startsWith("https://") ||
-        options.modelPath.startsWith("blob:") ||
-        options.modelPath.startsWith("data:"));
-    if (options.modelPath && (isBrowser || isHttp)) {
-      const resp = await fetch(options.modelPath);
-      if (!resp.ok) throw new Error(`Failed to fetch Lipi weights from ${options.modelPath}: HTTP ${resp.status}`);
+      !!resolvedOpts.modelPath &&
+      (resolvedOpts.modelPath.startsWith("http://") ||
+        resolvedOpts.modelPath.startsWith("https://") ||
+        resolvedOpts.modelPath.startsWith("blob:") ||
+        resolvedOpts.modelPath.startsWith("data:"));
+    if (resolvedOpts.modelPath && (isBrowser || isHttp)) {
+      const resp = await fetch(resolvedOpts.modelPath);
+      if (!resp.ok) throw new Error(`Failed to fetch Lipi weights from ${resolvedOpts.modelPath}: HTTP ${resp.status}`);
       return new Lipi(await gunzipBytes(new Uint8Array(await resp.arrayBuffer())));
     }
 
@@ -502,7 +557,7 @@ export class Lipi {
     const path = await import("node:path");
     const url = await import("node:url");
 
-    let targetPath = options.modelPath;
+    let targetPath = resolvedOpts.modelPath;
     if (targetPath && targetPath.startsWith("file://")) {
       targetPath = url.fileURLToPath(targetPath);
     }
@@ -769,15 +824,16 @@ export class Lipi {
   private buildSegments(
     norm: string,
     primaryLang: string,
-    tokenProbs: Array<number | null> | null
+    tokenProbs: Array<number | null> | null,
+    cachedMatrixIndic: string | null = null
   ): { segments: LanguageSegment[]; languagesDetected: string[] } {
     const toks = norm.split(" ");
     if (toks.length === 0 || (toks.length === 1 && !toks[0])) return { segments: [], languagesDetected: [] };
 
     const tProbs = tokenProbs ?? (this.hasSpan ? this.scoreSpanTokens(toks) : null);
 
-    let matrixIndic = primaryLang;
-    if (primaryLang === "en" && tProbs) {
+    let matrixIndic = cachedMatrixIndic || primaryLang;
+    if (primaryLang === "en" && !cachedMatrixIndic && tProbs) {
       const indToks = toks.filter((_, i) => tProbs[i] !== null && (tProbs[i] as number) >= 0.62);
       if (indToks.length > 0) {
         const pInd = this.scoreLatin(indToks.join(" "));
@@ -788,12 +844,16 @@ export class Lipi {
       }
     }
 
+    const tokScripts = toks.map((tk) => profileScripts(tk));
+    const hasNativeIndic = tokScripts.some(
+      (sc) => sc.dominantScript !== "Latin" && sc.dominantScript !== "Unknown"
+    );
     const rawTagged: Array<[string, string, WritingStyle, number, boolean]> = [];
 
     for (let idx = 0; idx < toks.length; idx++) {
       const tk = toks[idx];
-      const sc = profileScripts(tk);
-      if (sc.totalAlpha === 0 || tk.startsWith("@") || tk.startsWith("http") || tk.startsWith("www.")) {
+      const sc = tokScripts[idx];
+      if (sc.totalAlpha === 0 || isNonLinguisticToken(tk)) {
         rawTagged.push([tk, "other", "other", 1.0, false]);
         continue;
       }
@@ -818,12 +878,8 @@ export class Lipi {
       }
 
       const pInd = tProbs && tProbs[idx] !== null ? (tProbs[idx] as number) : 0.5;
-      let alphaLen = 0;
-      for (let i = 0; i < tk.length; i++) {
-        const ch = tk[i];
-        if ((ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z")) alphaLen++;
-      }
-      if (alphaLen < 2 || (pInd >= 0.4 && pInd <= 0.6)) {
+      const alphaLen = sc.totalAlpha;
+      if (alphaLen < 2 || (pInd >= 0.4 && pInd <= 0.6) || (hasNativeIndic && alphaLen <= 2 && pInd < 0.9)) {
         rawTagged.push([tk, "uncertain", "uncertain", Number(Math.max(pInd, 1 - pInd).toFixed(4)), true]);
       } else if (pInd > 0.6) {
         const lg = matrixIndic !== "en" ? matrixIndic : primaryLang;
@@ -833,23 +889,27 @@ export class Lipi {
       }
     }
 
-    const segments: LanguageSegment[] = [];
+    const merged: Array<[string, string, WritingStyle, number, number, boolean]> = [];
     for (const [tk, lg, st, conf, unc] of rawTagged) {
-      if (segments.length > 0 && segments[segments.length - 1].language === lg && segments[segments.length - 1].writingStyle === st) {
-        const prev = segments[segments.length - 1];
-        prev.text = `${prev.text} ${tk}`;
-        prev.confidence = Number(((prev.confidence + conf) / 2).toFixed(4));
+      if (merged.length > 0 && merged[merged.length - 1][1] === lg && merged[merged.length - 1][2] === st) {
+        const prev = merged[merged.length - 1];
+        prev[0] = `${prev[0]} ${tk}`;
+        prev[3] += conf;
+        prev[4] += 1;
+        prev[5] = unc;
       } else {
-        segments.push({
-          text: tk,
-          language: lg,
-          languageName: LANGUAGE_NAMES[lg] || lg,
-          writingStyle: st,
-          confidence: conf,
-          isUncertain: unc,
-        });
+        merged.push([tk, lg, st, conf, 1, unc]);
       }
     }
+
+    const segments: LanguageSegment[] = merged.map(([txt, lg, st, cSum, cnt, unc]) => ({
+      text: txt,
+      language: lg,
+      languageName: LANGUAGE_NAMES[lg] || lg,
+      writingStyle: st,
+      confidence: Number((cSum / cnt).toFixed(4)),
+      isUncertain: unc,
+    }));
 
     const counts = new Map<string, number>();
     for (const seg of segments) {
@@ -871,11 +931,22 @@ export class Lipi {
   private runCore(text: string, topK: number, computeSegments: boolean): DetailedDetectionResult {
     const t0 = performance.now();
     if (typeof text !== "string") throw new TypeError("Input text must be a string");
+    if (typeof topK !== "number" || !Number.isFinite(topK)) throw new TypeError("topK must be a finite number");
 
     const norm = normalizeInput(text);
-    const sc = profileScripts(norm);
+    const toks = norm ? norm.split(" ") : [];
+    const lowNorm = norm.toLowerCase();
+    const scoringBase =
+      toks.length > 0 && (norm.includes("@") || lowNorm.includes("http") || lowNorm.includes("www."))
+        ? toks.filter((tk) => !isNonLinguisticToken(tk)).join(" ")
+        : norm;
+    const sc = profileScripts(scoringBase);
 
-    if (!norm || sc.totalAlpha === 0) {
+    if (!scoringBase || sc.totalAlpha === 0) {
+      let segments: LanguageSegment[] = [];
+      if (computeSegments && toks.length > 0) {
+        segments = this.buildSegments(norm, "unknown", null).segments;
+      }
       return {
         primaryLanguage: "unknown",
         language: "unknown",
@@ -888,7 +959,7 @@ export class Lipi {
         isAmbiguous: false,
         script: "Unknown",
         languagesDetected: [],
-        segments: [],
+        segments,
         alternatives: [],
         latencyMs: Number((performance.now() - t0).toFixed(3)),
       };
@@ -896,7 +967,7 @@ export class Lipi {
 
     let domScript = sc.dominantScript;
     const isMixed = sc.isMixedScript;
-    let scoringText = norm;
+    let scoringText = scoringBase;
 
     if (domScript === "Latin" && isMixed) {
       let topIndic = "";
@@ -907,20 +978,24 @@ export class Lipi {
           topIndic = k;
         }
       }
-      if (topIndic && topCnt >= 3 && topCnt / sc.totalAlpha >= 0.15) domScript = topIndic;
+      if (topIndic && topCnt >= 2 && topCnt / sc.totalAlpha >= 0.15) domScript = topIndic;
     }
 
+    let scoringAlpha = sc.totalAlpha;
     if (domScript !== "Latin" && isMixed) {
       let buf = "";
-      for (let i = 0; i < norm.length; ) {
-        const cp = norm.codePointAt(i)!;
+      for (let i = 0; i < scoringBase.length; ) {
+        const cp = scoringBase.codePointAt(i)!;
         const step = cp > 0xffff ? 2 : 1;
-        const ch = norm.slice(i, i + step);
+        const ch = scoringBase.slice(i, i + step);
         i += step;
         buf += classifyCharScript(cp) === domScript || ch === " " ? ch : " ";
       }
       const filtered = buf.trim().replace(/\s+/g, " ");
-      if (filtered) scoringText = filtered;
+      if (filtered) {
+        scoringText = filtered;
+        scoringAlpha = countScriptAlpha(filtered);
+      }
     }
 
     if (domScript in UNIQUE_SCRIPT_LANG) {
@@ -943,7 +1018,7 @@ export class Lipi {
         confidence: conf,
         isCodeMixed: isMixed,
         codeMixed: isMixed,
-        isUncertain: sc.totalAlpha < 3,
+        isUncertain: scoringAlpha < 3,
         isAmbiguous: false,
         script: domScript,
         languagesDetected,
@@ -953,8 +1028,8 @@ export class Lipi {
       };
     }
 
-    const toks = norm.split(" ");
     let tokProbs: Array<number | null> | null = null;
+    let cachedMatrixIndic: string | null = null;
     let candLabels: string[];
     let probs: Float32Array;
     let baseStyle: "latin" | "native" | "mixed";
@@ -976,7 +1051,7 @@ export class Lipi {
         let topFullIdx = 0;
         for (let i = 1; i < probsFull.length; i++) if (probsFull[i] > probsFull[topFullIdx]) topFullIdx = i;
         const hasHyphCand = toks.some((tk) => tk.includes("-") && HYPH_SUFFIX_RE.test(tk.toLowerCase().replace(/[.,!?;:]+$/, "")));
-        if (computeSegments || enProbFull >= 0.05 || hasHyphCand || detectLexicalCodemix(norm, candLabels[topFullIdx], isMixed)) {
+        if (computeSegments || enProbFull >= 0.05 || hasHyphCand || detectLexicalCodemix(scoringBase, candLabels[topFullIdx], isMixed)) {
           tokProbs = this.scoreSpanTokens(toks);
           const indToks: string[] = [];
           const lowerIndToks: string[] = [];
@@ -988,7 +1063,7 @@ export class Lipi {
             const p = tokProbs[i];
             if (p === null) continue;
             if (p > maxP) maxP = p;
-            const isH = HYPH_SUFFIX_RE.test(tk.toLowerCase().replace(/[.,!?;:]+$/, ""));
+            const isH = tk.includes("-") && HYPH_SUFFIX_RE.test(tk.toLowerCase().replace(/[.,!?;:]+$/, ""));
             if (isH) hasHyph = true;
             const alphaOnly = tk.replace(/[^a-zA-Z]/g, "");
             const isTitle = alphaOnly.length >= 2 && alphaOnly[0] >= "A" && alphaOnly[0] <= "Z" && alphaOnly.slice(1) === alphaOnly.slice(1).toLowerCase();
@@ -1008,8 +1083,13 @@ export class Lipi {
             if (this.enIdx >= 0) {
               pInd[this.enIdx] = 0;
               let sVal = 0;
-              for (let j = 0; j < pInd.length; j++) sVal += pInd[j];
+              let bestIndIdx = 0;
+              for (let j = 0; j < pInd.length; j++) {
+                sVal += pInd[j];
+                if (pInd[j] > pInd[bestIndIdx]) bestIndIdx = j;
+              }
               if (sVal > 0) {
+                cachedMatrixIndic = this.latinLabels[bestIndIdx];
                 const wInd = lowerIndToks.length >= 2 || hasHyph || enProbFull < 0.92 ? 0.72 : 0.55;
                 const fused = new Float32Array(pInd.length);
                 for (let j = 0; j < pInd.length; j++) fused[j] = (1 - wInd) * probsFull[j] + wInd * (pInd[j] / sVal);
@@ -1027,12 +1107,13 @@ export class Lipi {
     const top2Lang = indices.length > 1 ? candLabels[indices[1]] : top1Lang;
     const top2Prob = indices.length > 1 ? probs[indices[1]] : 0;
 
-    const isUncertain = sc.totalAlpha < 4 || top1Prob < 0.45;
+    const minAlphaReq = this.nativeModels.has(domScript) ? 3 : 4;
+    const isUncertain = scoringAlpha < minAlphaReq || top1Prob < 0.45;
     const margin = top1Prob - top2Prob;
     const isAmbiguous =
       margin < 0.16 || (isAmbiguousPair(top1Lang, top2Lang) && top1Prob < 0.72 && top2Prob >= 0.15);
 
-    const lexCm = detectLexicalCodemix(norm, top1Lang, isMixed);
+    const lexCm = detectLexicalCodemix(scoringBase, top1Lang, isMixed);
     const codeMixed = Boolean(isMixed || spanCm || lexCm);
 
     let writingStyle: WritingStyle;
@@ -1053,7 +1134,7 @@ export class Lipi {
     let segments: LanguageSegment[] = [];
     let languagesDetected = [top1Lang];
     if (computeSegments) {
-      const built = this.buildSegments(norm, top1Lang, tokProbs);
+      const built = this.buildSegments(norm, top1Lang, tokProbs, cachedMatrixIndic);
       segments = built.segments;
       languagesDetected = built.languagesDetected;
     } else if (codeMixed && top1Lang !== "en") {

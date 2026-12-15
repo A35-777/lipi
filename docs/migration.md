@@ -1,6 +1,6 @@
 # Migrating from Lipi `v1.0.0` to Lipi Next (`v2.0.0`)
 
-`lipi-lid` `2.0.1` (using `Lipi Next v2.0.0` weights, `9.55 MiB` compressed) is **backward-compatible** with existing `detect()` / `detect_batch()` calls while adding a Python CLI, stricter bundle validation, and structured span-level code-mixing via `detect_detailed()` (Python) and `detectDetailed()` (JavaScript/TypeScript).
+`lipi-lid` `2.0.2` (using `Lipi Next v2.0.0` weights, `9.55 MiB` compressed) is **backward-compatible** with existing `detect()` / `detect_batch()` calls while adding a Python CLI, `Lipi.supported_languages()` / `Lipi.supportedLanguages()`, stricter bundle/Unicode/URL validation, and structured span-level code-mixing via `detect_detailed()` (Python) and `detectDetailed()` (JavaScript/TypeScript).
 
 ## 1. Existing `detect()` Calls Continue Working Unchanged
 

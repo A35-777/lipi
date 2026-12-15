@@ -3,7 +3,7 @@
 ## 1. What Lipi Is
 Lipi is an open-source (MIT) offline **language identification and word-span code-mixing classification library** for **22 Scheduled Indian Languages + English**.
 - **Model Weights:** `Lipi Next v2.0.0` (`lipi-next-v2.bin.gz`, `9.55 MiB` / `10.01 MB` compressed, `13,430,879` packed `int8` parameters).
-- **Published Packages:** `lipi-lid` (`v2.0.1`) on PyPI (`numpy>=1.23.0` only, Python `>=3.9`, includes `lipi` CLI) and npm (`0` runtime dependencies, Node.js `>=18` ESM/CJS and modern browsers).
+- **Published Packages:** `lipi-lid` (`v2.0.2`) on PyPI (`numpy>=1.23.0` only, Python `>=3.9`, includes `lipi` CLI) and npm (`0` runtime dependencies, Node.js `>=18` ESM/CJS and modern browsers).
 - **Offline Privacy-First:** Zero network requests, API keys, PyTorch, ONNX, or GPU dependencies during inference.
 
 ## 2. Problems Lipi Solves
@@ -90,8 +90,8 @@ For mixed-script text like `"आज का meeting बहुत important है
   - `TypeError`: non-`str` passed to `detect()` / `detect_detailed()`, or raw `str`/`bytes`/non-sequence passed to `detect_batch()` / `detect_detailed_batch()`.
 - **JavaScript / TypeScript:**
   - `TypeError`: non-string passed to `detect()` / `detectDetailed()`, or non-array passed to `detectBatch()` / `detectDetailedBatch()`.
-  - `Error`: browser `fetch()` failure (e.g. HTTP 404 on `{ modelPath }`), missing Node weights path, or malformed/truncated `LIPI` bundle bytes.
-  - Note: in JavaScript, always pass `{ modelPath: "..." }` (never a bare string) to `Lipi.load()`.
+  - `Error`: browser `fetch()` failure (e.g. HTTP 404 on `modelPath`), missing Node weights path, gzip decompression error, or malformed/truncated `LIPI` bundle bytes.
+  - Note: in JavaScript `>= 2.0.2`, `Lipi.load()` accepts either an options object (`{ modelPath?, modelBytes? }`) or a bare string path/URL (`<= 2.0.1` required `{ modelPath }`). Use `Lipi.supportedLanguages()` / `Lipi.supported_languages()` to inspect all 23 supported language codes.
 
 ## 10. Capabilities, Benchmarks (Author-Reported) & When NOT to Use Lipi
 - **Author-Reported Benchmarks (`Lipi Next v2.0.0`, CPU, `leak_report == 0`, not yet independently audited):**

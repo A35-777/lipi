@@ -1,6 +1,6 @@
 {
   "name": "lipi-lid",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Tiny, zero-dependency, offline language identification and word-span code-mixing detection for 22 Indian languages + English (Hinglish, Tanglish, Banglish, native scripts) in Node.js and Browsers.",
   "keywords": [
     "language-detection",

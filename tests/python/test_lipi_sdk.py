@@ -10,7 +10,7 @@ import pytest
 PKG_SRC = Path(__file__).resolve().parents[2] / "packages" / "python" / "src"
 sys.path.insert(0, str(PKG_SRC))
 
-from lipi import DetailedDetectionResult, DetectionResult, LanguageSegment, Lipi
+from lipi import LANGUAGE_NAMES, DetailedDetectionResult, DetectionResult, LanguageSegment, Lipi
 
 
 @pytest.fixture(scope="module")
@@ -174,6 +174,7 @@ def test_detailed_batch_json_and_ai_docs_parity(detector: Lipi) -> None:
     assert (root / "llms-full.txt").read_bytes() == (root / "website" / "llms-full.txt").read_bytes()
     for doc_name in [
         "docs/api_reference.md",
+        "docs/ai_integration.md",
         "docs/ai_integration_guide.md",
         "docs/python_integration.md",
         "docs/javascript_integration.md",
@@ -194,3 +195,101 @@ def test_detailed_batch_json_and_ai_docs_parity(detector: Lipi) -> None:
     assert payload["writing_style"] == "mixed"
     assert any(s["language"] == "hi" and s["writing_style"] == "native" for s in payload["segments"])
     assert batch[1].language == "en"
+
+
+def test_unicode_danda_numerals_fullwidth_and_invisible(detector: Lipi) -> None:
+    for txt, exp_lang, exp_script in [
+        ("আমি বাংলায় কথা বলি। তুমি কেমন আছো।", "bn", "Bengali"),
+        ("ਪੰਜਾਬੀ ਮੇਰੀ ਮਾਂ ਬੋਲੀ ਹੈ। ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ।", "pa", "Gurmukhi"),
+        ("தமிழ் ஒரு செம்மொழி ஆகும்। வணக்கம்।", "ta", "Tamil"),
+        ("ଓଡ଼ିଆ ଏକ ଶାସ୍ତ୍ରୀୟ ଭାଷା। ନମସ୍କାର।", "or", "Oriya"),
+        ("मैं आज घर जा रहा हूँ॥", "hi", "Devanagari"),
+    ]:
+        res = detector.detect(txt)
+        assert res.language == exp_lang
+        assert res.script == exp_script
+        assert res.writing_style == "native"
+        assert res.code_mixed is False
+
+    indic_digits = detector.detect("१२३४५ ६७८९०")
+    assert indic_digits.language == "unknown"
+    assert indic_digits.is_uncertain is True
+
+    fullwidth_en = detector.detect("ｐｌｅａｓｅ　ｓｅｎｄ　ｔｈｅ　ｒｅｐｏｒｔ")
+    assert fullwidth_en.language == "en"
+    assert fullwidth_en.writing_style == "english"
+
+    invisible_hi = detector.detect("kal\u200e\u200ftum\u2060 kya\ufeff kar\u00ad rahe ho?")
+    assert invisible_hi.language == "hi"
+    assert invisible_hi.writing_style == "romanized"
+
+    nfc = detector.detect("na\u00efve cafe yaar kal chalte hain")
+    nfd = detector.detect("nai\u0308ve cafe yaar kal chalte hain")
+    assert nfc.language == nfd.language == "hi"
+
+
+def test_non_linguistic_urls_mentions_and_emails(detector: Lipi) -> None:
+    for pure_other in [
+        "https://lipi-7h0.pages.dev/",
+        "@arjun_99",
+        "dev@example.org",
+    ]:
+        res = detector.detect_detailed(pure_other)
+        assert res.language == "unknown"
+        assert res.is_uncertain is True
+        assert res.segments and all(s.language == "other" for s in res.segments)
+
+    with_url_hi = detector.detect_detailed(
+        "@rohan_99 https://docs.example.org/v2/install?token=abc123def456 kal tum kya kar rahe ho?"
+    )
+    assert with_url_hi.language == "hi"
+    assert with_url_hi.code_mixed is False
+    assert any(s.language == "other" and "@rohan_99" in s.text for s in with_url_hi.segments)
+    assert any(s.language == "hi" and "kal tum kya" in s.text for s in with_url_hi.segments)
+
+
+def test_mixed_script_edge_cases_and_api_polish(detector: Lipi) -> None:
+    d_hi_short = detector.detect_detailed("meeting है")
+    assert d_hi_short.writing_style == "mixed"
+    assert d_hi_short.is_code_mixed is True
+    assert d_hi_short.is_uncertain is True
+    assert any(s.language == "en" and s.text == "meeting" for s in d_hi_short.segments)
+
+    d_ta_short = detector.detect_detailed("hi தமிழ்")
+    assert d_ta_short.language == "ta"
+    assert d_ta_short.writing_style == "mixed"
+    assert d_ta_short.is_code_mixed is True
+    assert not any(s.language == "ta" and "hi" in s.text for s in d_ta_short.segments)
+
+    supported = Lipi.supported_languages()
+    assert len(supported) == 23
+    assert "hi" in supported and "ta" in supported and "en" in supported
+    assert "unknown" not in supported and "uncertain" not in supported and "other" not in supported
+    assert LANGUAGE_NAMES["hi"] == "Hindi"
+
+    with pytest.raises(TypeError):
+        detector.detect("hello", top_k=True)  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        detector.detect("hello", top_k="3")  # type: ignore[arg-type]
+
+    clamped = detector.detect("please send the report", top_k=0)
+    assert len(clamped.alternatives) == 1
+
+    # Hardening: truncated tensor bounds, invalid batch element, and long input
+    import json, struct
+
+    bad_hdr = json.dumps({
+        "format": "lipi-next-v2",
+        "latin": {"labels": ["hi", "en"]},
+        "native": {},
+        "tensors": {"latn.mlp.w_emb_q": {"dtype": "int8", "shape": [2, 2], "offset": 0, "length": 999}},
+    }).encode("utf-8")
+    with pytest.raises(ValueError, match="truncated tensor payload"):
+        Lipi(b"LIPI" + struct.pack("<I", len(bad_hdr)) + bad_hdr + b"\x00")
+
+    with pytest.raises(TypeError):
+        detector.detect_batch(["kal tum kya kar rahe ho?", 42])  # type: ignore[list-item]
+
+    long_res = detector.detect(("kal tum kya kar rahe ho? " * 250).strip())
+    assert long_res.language == "hi"
+    assert long_res.writing_style == "romanized"

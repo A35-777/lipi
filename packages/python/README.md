@@ -10,7 +10,7 @@ Runs **100% offline** on CPU using **NumPy only** (`9.55 MiB` / `10.01 MB` `int8
 pip install lipi-lid
 ```
 
-Requires Python `>= 3.9` and `numpy>=1.23.0` (`lipi-lid` `2.0.1`, bundled with `Lipi Next v2.0.0` weights).
+Requires Python `>= 3.9` and `numpy>=1.23.0` (`lipi-lid` `2.0.2`, bundled with `Lipi Next v2.0.0` weights).
 
 ## Quick Start
 

@@ -2,6 +2,22 @@
 
 All notable changes to **Lipi** are documented in this file.
 
+## [2.0.2] - 2026-12-14
+### Added
+- **SDK Metadata & Loader Ergonomics (Python & JS/TS):** Added `Lipi.supported_languages()` (Python) and `Lipi.supportedLanguages()` (JS/TS) returning the 23 supported language codes cleanly, exported `LANGUAGE_NAMES` in Python `lipi.__all__`, added bare string `modelPath` support to JS `Lipi.load(options | string)` plus `top_k` / `topK` type validation and gzip error wrapping in `gunzipBytes`.
+- **Language-Aware Backend Pipeline Example & AI Reference Docs:** Added [examples/python_backend_pipeline.py](examples/python_backend_pipeline.py) and [docs/ai_integration.md](docs/ai_integration.md), and expanded cross-implementation Python/JS parity tests covering 299 diverse samples with zero observed output mismatches.
+
+### Improved
+- **Inference Latency & Memory Footprint (Model Weights Byte-Identical):**
+  - Kept Python linear/native `int8` coefficient storage compact with contiguous transposes and zero-copy buffer release in `Lipi.__init__`, reducing process RSS delta by ~71% (`53.92 -> 15.71 MiB`), retained load allocations by ~71% (`53.13 -> 15.41 MiB` traced), single-sentence latency by ~40% (`3.50 -> 2.11 ms`), and `detect_detailed` latency by ~54% (`9.56 -> 4.40 ms`).
+  - Added fast ASCII FNV-1a hashing and native `node:zlib` decompression preference in Node.js, reducing JS model load time (`639.65 -> 255.10 ms`, -60%), single-sentence latency (`2.55 -> 1.23 ms`, -52%), `detectDetailed` latency (`3.89 -> 1.52 ms`, -61%), and raising batch throughput from `567.2` to `1,052.8 docs/s` (+86%).
+
+### Fixed
+- **Unicode Punctuation, Indic Digits & Invisible Characters:** Excluded script-block digits/punctuation (such as `।` Danda, `॥` Double Danda, Devanagari/Bengali/Tamil digits `१२३४५`) from script profiling so native punctuation no longer flips short strings or causes false code-mix triggers, added Ol Chiki/Vedic/Arabic extended coverage, and added NFC + fullwidth ASCII folding + directional mark (`U+200E`/`U+200F`/`U+2060`) stripping identically in Python and JS.
+- **URL, `@mention`, and Bare Email Filtering:** Non-linguistic tokens (`https://...`, `@user`, emails) are stripped before classification and tagged as `"other"` in segments rather than biasing predictions toward English or noise classes.
+- **Mixed-Script & Segment Confidence Parity:** Lowered mixed-script Indic detection threshold (`>= 2` Indic chars with `>= 15%` share), guarded 1–2 char Latin tokens in mixed-script inputs (`"hi தமிழ்"`), cached dominant matrix Indic predictions during `detect_detailed`, and fixed merged-segment confidence averaging in both Python and JS.
+- **Model Integrity Preserved:** Underlying **Lipi Next v2.0.0** weights (`lipi-next-v2.bin.gz`: `10,008,720` bytes, `13,430,879` parameters) and `lipi-v1.bin.gz` (`6,196,226` bytes) remain unmodified and byte-for-byte identical.
+
 ## [2.0.1] - 2026-12-13
 ### Added
 - **Zero-Dependency Python CLI (`lipi` / `python -m lipi`):** Added [cli.py](packages/python/src/lipi/cli.py), [__main__.py](packages/python/src/lipi/__main__.py), and the `[project.scripts]` console entry point supporting `--detailed`, `--json`, `--top-k`, `--weights`, `--version`, and `stdin` streaming.

@@ -1,6 +1,6 @@
 # Lipi Use-Case Reference, Capabilities & Limitations
 
-Practical guide to where **Lipi** (`lipi-lid` v2.0.1 / Lipi Next v2.0.0) fits cleanly in production architectures, and where you should combine or replace it with other tools.
+Practical guide to where **Lipi** (`lipi-lid` v2.0.2 / Lipi Next v2.0.0) fits cleanly in production architectures, and where you should combine or replace it with other tools.
 
 ---
 
